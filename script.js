@@ -1,0 +1,1701 @@
+'use strict';
+
+/*
+ * CreatorKit
+ * A local-first creator toolkit built with vanilla JavaScript.
+ * All generators are template-based. No AI, API keys, network calls or backend.
+ */
+
+(() => {
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const STORAGE_KEY = 'creatorkit.planner.v1';
+  const MAX_IDEAS = 100;
+  const PLANNER_TOOL = 'planner';
+
+  const generated = {
+    titles: [],
+    description: '',
+    hashtags: [],
+    tags: [],
+    thumbnails: []
+  };
+
+  const toolNames = {
+    titles: 'Title Generator',
+    description: 'Description Generator',
+    hashtags: 'Hashtag Generator',
+    tags: 'Tags Generator',
+    thumbnails: 'Thumbnail Generator',
+    planner: 'Content Planner'
+  };
+
+  const copyTimeouts = new WeakMap();
+  const copyLabels = new WeakMap();
+  const toastTimeouts = new WeakSet();
+
+  let plannerIdeas = [];
+  let storageAvailable = true;
+  let clearCompletedArmed = false;
+  let clearCompletedTimer = null;
+
+  /* ------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------ */
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  function init() {
+    initHeader();
+    initMobileMenu();
+    initToolTabs();
+    initToolLinks();
+    initCounters();
+    initExamples();
+    initReveal();
+    initCopyActions();
+    initFieldErrorHandling();
+    initTitleGenerator();
+    initDescriptionGenerator();
+    initHashtagGenerator();
+    initTagGenerator();
+    initThumbnailGenerator();
+    initPlanner();
+    initFaqBehaviour();
+    initFooterYear();
+  }
+
+  /* ------------------------------------------------------------------
+     Small helpers
+     ------------------------------------------------------------------ */
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function makeElement(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function makeIcon(name, className = '') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', `icon ${className}`.trim());
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#i-${name}`);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function cleanTopic(value) {
+    return value.replace(/\s+/g, ' ').trim();
+  }
+
+  function capitalizeFirst(value) {
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+  }
+
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let index = copy.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+    }
+    return copy;
+  }
+
+  function fitTitle(title, maxLength = 100) {
+    if (title.length <= maxLength) return title;
+    const trimmed = title.slice(0, maxLength - 1).replace(/\s+\S*$/, '').replace(/[.,;:!?\-–—]+$/, '');
+    return `${trimmed}…`;
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /* ------------------------------------------------------------------
+     Header + mobile navigation
+     ------------------------------------------------------------------ */
+
+  function initHeader() {
+    const header = $('#siteHeader');
+    if (!header) return;
+
+    let ticking = false;
+    const updateHeader = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 10);
+      ticking = false;
+    };
+
+    updateHeader();
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateHeader);
+    }, { passive: true });
+  }
+
+  function initMobileMenu() {
+    const toggle = $('#menuToggle');
+    const menu = $('#mobileMenu');
+    const header = $('#siteHeader');
+    if (!toggle || !menu) return;
+
+    const desktopQuery = window.matchMedia('(min-width: 1041px)');
+
+    const setMenuOpen = (open) => {
+      toggle.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      if (header) header.classList.toggle('menu-open', open);
+    };
+
+    toggle.addEventListener('click', () => {
+      setMenuOpen(!menu.classList.contains('is-open'));
+    });
+
+    $$('a', menu).forEach((link) => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!menu.classList.contains('is-open')) return;
+      if (menu.contains(event.target) || toggle.contains(event.target)) return;
+      setMenuOpen(false);
+    });
+
+    const handleDesktopChange = (event) => {
+      if (event.matches) setMenuOpen(false);
+    };
+
+    if (desktopQuery.addEventListener) {
+      desktopQuery.addEventListener('change', handleDesktopChange);
+    } else if (desktopQuery.addListener) {
+      desktopQuery.addListener(handleDesktopChange);
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Studio tabs
+     ------------------------------------------------------------------ */
+
+  function getToolTabs() {
+    return $$('.tool-tab');
+  }
+
+  function getToolPanels() {
+    return $$('.tool-pane');
+  }
+
+  function switchTool(tool, options = {}) {
+    const tabs = getToolTabs();
+    const panels = getToolPanels();
+    const targetTab = tabs.find((tab) => tab.dataset.tool === tool);
+    const targetPanel = panels.find((panel) => panel.id === `panel-${tool}`);
+    if (!targetTab || !targetPanel) return false;
+
+    tabs.forEach((tab) => {
+      const selected = tab === targetTab;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+
+    panels.forEach((panel) => {
+      const selected = panel === targetPanel;
+      panel.hidden = !selected;
+      panel.classList.toggle('is-active', selected);
+    });
+
+    const activeToolName = $('#activeToolName');
+    if (activeToolName) activeToolName.textContent = toolNames[tool] || 'Creative Studio';
+
+    const tabScroller = targetTab.parentElement;
+    if (tabScroller && tabScroller.scrollWidth > tabScroller.clientWidth + 1) {
+      const tabRect = targetTab.getBoundingClientRect();
+      const scrollerRect = tabScroller.getBoundingClientRect();
+      const targetLeft = tabScroller.scrollLeft
+        + (tabRect.left - scrollerRect.left)
+        - ((tabScroller.clientWidth - tabRect.width) / 2);
+
+      tabScroller.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: 'auto'
+      });
+    }
+
+    if (options.focusTab) {
+      targetTab.focus({ preventScroll: true });
+    }
+
+    return true;
+  }
+
+  function initToolTabs() {
+    const tabs = getToolTabs();
+    if (!tabs.length) return;
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        switchTool(tab.dataset.tool);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+
+        let nextIndex = index;
+        if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + tabs.length) % tabs.length;
+
+        switchTool(tabs[nextIndex].dataset.tool, { focusTab: true });
+      });
+    });
+  }
+
+  function initToolLinks() {
+    $$('[data-open-tool]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const tool = link.dataset.openTool;
+        if (tool) switchTool(tool);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Counters + example chips
+     ------------------------------------------------------------------ */
+
+  function updateCounter(input) {
+    if (!input || !input.id) return;
+    const counter = $(`[data-count-for="${input.id}"]`);
+    if (!counter) return;
+    const max = Number(input.maxLength) > 0 ? input.maxLength : 120;
+    counter.textContent = `${input.value.length} / ${max}`;
+  }
+
+  function initCounters() {
+    $$('input[maxlength], textarea[maxlength]').forEach((input) => {
+      updateCounter(input);
+      input.addEventListener('input', () => updateCounter(input));
+    });
+  }
+
+  function initExamples() {
+    $$('[data-example-target]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.exampleTarget);
+        if (!input) return;
+        input.value = button.dataset.example || '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Scroll reveal
+     ------------------------------------------------------------------ */
+
+  function initReveal() {
+    const elements = $$('.reveal');
+    if (!elements.length) return;
+
+    if (!('IntersectionObserver' in window) || prefersReducedMotion()) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+
+    elements.forEach((element, index) => {
+      if (element.classList.contains('feature-card')) {
+        element.style.setProperty('--reveal-delay', `${(index % 3) * 70}ms`);
+      }
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -7% 0px' });
+
+    elements.forEach((element) => observer.observe(element));
+  }
+
+  /* ------------------------------------------------------------------
+     Toasts
+     ------------------------------------------------------------------ */
+
+  function showToast(message, type = 'success') {
+    const region = $('#toastRegion');
+    if (!region) return;
+
+    while (region.children.length >= 3) {
+      region.removeChild(region.firstElementChild);
+    }
+
+    const toast = makeElement('div', `toast${type === 'error' ? ' toast-error' : ''}`);
+    toast.setAttribute('role', 'status');
+
+    const iconWrap = makeElement('span', 'toast-icon');
+    iconWrap.appendChild(makeIcon(type === 'error' ? 'alert' : 'check'));
+    toast.append(iconWrap, makeElement('span', 'toast-message', message));
+    region.appendChild(toast);
+
+    const removeToast = () => {
+      if (!toast.isConnected || toastTimeouts.has(toast)) return;
+      toastTimeouts.add(toast);
+      toast.classList.add('is-leaving');
+      window.setTimeout(() => toast.remove(), 260);
+    };
+
+    window.setTimeout(removeToast, 3200);
+    toast.addEventListener('click', removeToast);
+  }
+
+  /* ------------------------------------------------------------------
+     Clipboard
+     ------------------------------------------------------------------ */
+
+  function initCopyActions() {
+    document.addEventListener('click', async (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const copyAllButton = target.closest('[data-copy-all]');
+      if (copyAllButton) {
+        event.preventDefault();
+        const kind = copyAllButton.dataset.copyAll;
+        const text = getCopyAllText(kind);
+        if (!text) {
+          showToast('Nothing to copy yet. Generate a result first.', 'error');
+          return;
+        }
+        await handleCopy(copyAllButton, text);
+        return;
+      }
+
+      const copyButton = target.closest('[data-copy-text]');
+      if (copyButton) {
+        event.preventDefault();
+        const text = copyButton.dataset.copyText || '';
+        if (!text) {
+          showToast('Nothing to copy yet. Generate a result first.', 'error');
+          return;
+        }
+        await handleCopy(copyButton, text);
+      }
+    });
+  }
+
+  function getCopyAllText(kind) {
+    switch (kind) {
+      case 'titles':
+        return generated.titles.join('\n');
+      case 'description':
+        return generated.description;
+      case 'hashtags':
+        return generated.hashtags.join(' ');
+      case 'tags':
+        return generated.tags.join(', ');
+      case 'thumbnails':
+        return generated.thumbnails.map((concept, index) => {
+          return [
+            `${index + 1}. ${concept.name}`,
+            `Suggested text: ${concept.text}`,
+            `Background: ${concept.background}`,
+            `Composition: ${concept.composition}`,
+            `Palette: ${concept.palette.join(', ')}`
+          ].join('\n');
+        }).join('\n\n');
+      default:
+        return '';
+    }
+  }
+
+  async function handleCopy(button, text) {
+    const copied = await copyTextToClipboard(text);
+    if (!copied) {
+      showToast('Copy failed. Select the text and copy it manually.', 'error');
+      return;
+    }
+
+    showToast('Copied to clipboard.');
+    markCopied(button);
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (error) {
+        // Fall through to the legacy method below.
+      }
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      const success = document.execCommand('copy');
+      textarea.remove();
+      return success;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function markCopied(button) {
+    resetCopiedState(button);
+    button.classList.add('is-copied');
+
+    let label = null;
+    if (button.classList.contains('copy-all-btn')) {
+      label = button.querySelector('span');
+      if (label) {
+        if (!copyLabels.has(button)) copyLabels.set(button, label.textContent);
+        label.textContent = 'Copied';
+      }
+    }
+
+    const timeout = window.setTimeout(() => {
+      button.classList.remove('is-copied');
+      if (label && copyLabels.has(button)) label.textContent = copyLabels.get(button);
+      copyLabels.delete(button);
+      copyTimeouts.delete(button);
+    }, 1700);
+
+    copyTimeouts.set(button, timeout);
+  }
+
+  function resetCopiedState(button) {
+    if (!button) return;
+    const existing = copyTimeouts.get(button);
+    if (existing) window.clearTimeout(existing);
+    button.classList.remove('is-copied');
+    if (copyLabels.has(button)) {
+      const label = button.querySelector('span');
+      if (label) label.textContent = copyLabels.get(button);
+      copyLabels.delete(button);
+    }
+    copyTimeouts.delete(button);
+  }
+
+  /* ------------------------------------------------------------------
+     Field validation + generation shell
+     ------------------------------------------------------------------ */
+
+  function setFieldError(input, errorElement, message) {
+    if (input) {
+      input.classList.add('has-error');
+      input.setAttribute('aria-invalid', 'true');
+    }
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.classList.add('is-visible');
+    }
+  }
+
+  function clearFieldError(input, errorElement) {
+    if (input) {
+      input.classList.remove('has-error');
+      input.removeAttribute('aria-invalid');
+    }
+    if (errorElement) {
+      errorElement.textContent = '';
+      errorElement.classList.remove('is-visible');
+    }
+  }
+
+  function validateTopic(input, errorElement) {
+    const topic = cleanTopic(input.value);
+
+    if (topic.length < 2) {
+      setFieldError(input, errorElement, 'Please enter a topic with at least 2 characters.');
+      input.focus();
+      return '';
+    }
+
+    if (topic.length > 120) {
+      setFieldError(input, errorElement, 'Please keep the topic to 120 characters or fewer.');
+      input.focus();
+      return '';
+    }
+
+    if (!/[\p{L}\p{N}]/u.test(topic)) {
+      setFieldError(input, errorElement, 'Please include a word or number so there is something to work with.');
+      input.focus();
+      return '';
+    }
+
+    if (input.value !== topic) {
+      input.value = topic;
+      updateCounter(input);
+    }
+
+    clearFieldError(input, errorElement);
+    return topic;
+  }
+
+  function showSkeleton(output, rows = 6) {
+    const stack = makeElement('div', 'skeleton-stack');
+    stack.setAttribute('aria-hidden', 'true');
+
+    for (let index = 0; index < rows; index += 1) {
+      const row = makeElement('div', 'skeleton-row');
+      row.append(
+        makeElement('span', 'skeleton-block skeleton-index'),
+        makeElement('span', 'skeleton-block'),
+        makeElement('span', 'skeleton-block skeleton-copy')
+      );
+      stack.appendChild(row);
+    }
+
+    output.replaceChildren(stack);
+  }
+
+  function showOutputError(output, message) {
+    const wrapper = makeElement('div', 'output-error');
+    const iconWrap = makeElement('span', 'output-error-icon');
+    iconWrap.appendChild(makeIcon('alert'));
+    const title = makeElement('h4', '', 'This draft hit a snag.');
+    const text = makeElement('p', '', message);
+    wrapper.append(iconWrap, title, text);
+    output.replaceChildren(wrapper);
+  }
+
+  async function runGeneration(config) {
+    const {
+      button,
+      output,
+      panel,
+      copyKind,
+      outputLabel,
+      loadingLabel,
+      resultLabel,
+      skeletonRows = 6,
+      task,
+      render,
+      errorMessage = 'Something went wrong while building this draft. Please try again.'
+    } = config;
+
+    if (!formElementsExist([button, output, panel])) return;
+    if (button.disabled) return;
+
+    const label = button.querySelector('.btn-label');
+    const originalLabel = label ? label.textContent : '';
+    const copyButton = copyKind ? $(`[data-copy-all="${copyKind}"]`) : null;
+
+    button.disabled = true;
+    button.classList.add('is-loading');
+    button.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = loadingLabel;
+    panel.setAttribute('aria-busy', 'true');
+
+    if (copyButton) {
+      resetCopiedState(copyButton);
+      copyButton.hidden = true;
+    }
+
+    showSkeleton(output, skeletonRows);
+
+    try {
+      await sleep(680 + Math.random() * 290);
+      const data = task();
+      if (outputLabel) {
+        outputLabel.textContent = typeof resultLabel === 'function' ? resultLabel(data) : resultLabel;
+      }
+      render(data);
+      panel.setAttribute('aria-busy', 'false');
+      if (copyButton) copyButton.hidden = false;
+    } catch (error) {
+      console.error('CreatorKit generation error:', error);
+      showOutputError(output, errorMessage);
+      if (outputLabel) outputLabel.textContent = 'Unable to generate';
+      panel.setAttribute('aria-busy', 'false');
+      if (copyButton) copyButton.hidden = true;
+    } finally {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      button.setAttribute('aria-busy', 'false');
+      if (label) label.textContent = originalLabel;
+    }
+  }
+
+  function formElementsExist(elements) {
+    return elements.every((element) => element instanceof HTMLElement);
+  }
+
+  /* ------------------------------------------------------------------
+     Topic analysis helpers
+     ------------------------------------------------------------------ */
+
+  const STOP_WORDS = new Set([
+    'a', 'an', 'and', 'are', 'as', 'at', 'be', 'but', 'by', 'can', 'could', 'did', 'do',
+    'does', 'for', 'from', 'get', 'got', 'had', 'has', 'have', 'how', 'i', 'if', 'in',
+    'into', 'is', 'it', 'its', 'just', 'me', 'more', 'my', 'of', 'on', 'or', 'our', 'out',
+    'should', 'so', 'that', 'the', 'their', 'them', 'then', 'there', 'these', 'they', 'this',
+    'to', 'up', 'was', 'we', 'were', 'what', 'when', 'where', 'which', 'who', 'why', 'will',
+    'with', 'would', 'you', 'your'
+  ]);
+
+  function getTopicWords(topic) {
+    return topic.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  }
+
+  function getMeaningfulWords(topic) {
+    return getTopicWords(topic)
+      .filter((word) => word.length > 1 && !STOP_WORDS.has(word))
+      .filter((word, index, list) => list.indexOf(word) === index);
+  }
+
+  function pascalCase(value) {
+    return value
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => capitalizeFirst(part))
+      .join('');
+  }
+
+  function parseKeywords(value) {
+    return value
+      .split(/[,;\n]+/)
+      .map(cleanTopic)
+      .filter(Boolean)
+      .filter((keyword, index, list) => list.findIndex((item) => item.toLowerCase() === keyword.toLowerCase()) === index)
+      .slice(0, 6);
+  }
+
+  /* ------------------------------------------------------------------
+     Title generator
+     ------------------------------------------------------------------ */
+
+  const GENERIC_TITLE_TEMPLATES = [
+    (topic) => `${topic}: A Practical Guide`,
+    (topic) => `${topic} — What I Wish I Knew Sooner`,
+    (topic) => `The Truth About ${topic}`,
+    (topic) => `${topic} in 2026: What Actually Matters`,
+    (topic) => `A Realistic Look at ${topic}`,
+    (topic) => `${topic}: Start to Finish`,
+    (topic) => `7 Tips for ${topic}`,
+    (topic) => `Stop Overcomplicating ${topic}`,
+    (topic) => `${topic}: Common Mistakes to Avoid`,
+    (topic) => `${topic} — Explained Simply`,
+    (topic) => `What Nobody Tells You About ${topic}`,
+    (topic) => `${topic}: 5 Lessons From My First Attempt`,
+    (topic) => `My Honest Thoughts on ${topic}`,
+    (topic) => `${topic} for People Who Feel Behind`,
+    (topic) => `I Tried ${topic} for a Week`,
+    (topic) => `${topic}: Everything I’d Do Differently`,
+    (topic) => `${topic}: The Honest Version`,
+    (topic) => `${topic} — The Parts That Actually Matter`,
+    (topic) => `The Beginner’s Guide to ${topic}`,
+    (topic) => `The 10-Minute Guide to ${topic}`,
+    (topic) => `What I Learned From ${topic}`,
+    (topic) => `${topic}: What to Do First`
+  ];
+
+  const HOW_TO_TITLE_TEMPLATES = [
+    (topic) => `${topic}: Step-by-Step`,
+    (topic) => `${topic} — Even If You’re Starting From Zero`,
+    (topic) => `${topic}: 7 Mistakes to Avoid`,
+    (topic) => `The Fastest Way to Learn: ${topic}`,
+    (topic) => `A Realistic Look at ${topic}`,
+    (topic) => `${topic} — What I Wish I Knew Sooner`,
+    (topic) => `${topic}: A Simple Framework`,
+    (topic) => `Stop Overcomplicating: ${topic}`,
+    (topic) => `The Truth About ${topic}`,
+    (topic) => `${topic} in 2026`,
+    (topic) => `Watch This Before You Try: ${topic}`,
+    (topic) => `${topic}: Common Mistakes to Avoid`,
+    (topic) => `${topic} — Explained in Plain English`,
+    (topic) => `The 10-Minute Version of ${topic}`,
+    (topic) => `${topic}: What Nobody Tells You`,
+    (topic) => `How I’d Approach ${topic}`,
+    (topic) => `${topic} for Complete Beginners`,
+    (topic) => `${topic} — The Parts That Matter`,
+    (topic) => `${topic}: A Better Starting Point`,
+    (topic) => `My Honest Advice on ${topic}`
+  ];
+
+  function generateTitles(topic) {
+    const cleaned = capitalizeFirst(topic.replace(/[.!?]+$/, '').trim());
+    const startsLikeQuestion = /^(how|what|why|when|where|who|which|can|should|is|are|do|does|did|will|would|could)\b/i.test(cleaned);
+    const templates = shuffle(startsLikeQuestion ? HOW_TO_TITLE_TEMPLATES : GENERIC_TITLE_TEMPLATES);
+    const titles = [];
+    const seen = new Set();
+
+    templates.forEach((template) => {
+      if (titles.length >= 10) return;
+      const title = fitTitle(template(cleaned));
+      const key = title.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      titles.push(title);
+    });
+
+    return titles;
+  }
+
+  function initTitleGenerator() {
+    const form = $('#titleForm');
+    if (!form) return;
+
+    const input = $('#titleTopic');
+    const error = $('#titleTopicError');
+    const output = $('#titlesOutput');
+    const panel = $('#titlesOutputPanel');
+    const outputLabel = $('#titlesOutputLabel');
+    const button = $('.generate-btn', form);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = validateTopic(input, error);
+      if (!topic) return;
+
+      await runGeneration({
+        button,
+        output,
+        panel,
+        copyKind: 'titles',
+        outputLabel,
+        loadingLabel: 'Generating titles…',
+        resultLabel: '10 title ideas ready to edit',
+        skeletonRows: 7,
+        task: () => generateTitles(topic),
+        render: (titles) => {
+          generated.titles = titles;
+          renderTitleResults(output, titles);
+        }
+      });
+    });
+  }
+
+  function renderTitleResults(output, titles) {
+    const list = makeElement('ol', 'title-list');
+
+    titles.forEach((title, index) => {
+      const item = makeElement('li', 'title-item');
+      const indexLabel = makeElement('span', 'title-index', String(index + 1).padStart(2, '0'));
+      const text = makeElement('p', 'title-copy', title);
+      const copyButton = makeElement('button', 'copy-icon-btn');
+      copyButton.type = 'button';
+      copyButton.dataset.copyText = title;
+      copyButton.setAttribute('aria-label', `Copy title ${index + 1}: ${title}`);
+      copyButton.title = 'Copy title';
+      copyButton.append(makeIcon('copy', 'copy-icon'), makeIcon('check', 'check-icon'));
+      item.append(indexLabel, text, copyButton);
+      list.appendChild(item);
+    });
+
+    output.replaceChildren(list);
+  }
+
+  /* ------------------------------------------------------------------
+     Description generator
+     ------------------------------------------------------------------ */
+
+  function generateDescription(topic, keywords) {
+    const displayTopic = capitalizeFirst(topic.replace(/[.!?]+$/, ''));
+    const keywordList = keywords.length ? keywords : [];
+    const hashtags = generateHashtags(`${topic} ${keywordList.join(' ')}`, 5);
+
+    const learningPoints = [];
+    if (keywordList.length) {
+      keywordList.slice(0, 4).forEach((keyword) => {
+        learningPoints.push(`• A practical look at ${keyword}`);
+      });
+    } else {
+      learningPoints.push(
+        `• The core idea behind ${displayTopic.toLowerCase()}`,
+        '• A simple process you can follow',
+        '• Common mistakes to avoid',
+        '• How to adapt this to your own setup'
+      );
+    }
+    learningPoints.push('• Where to go next after this video');
+
+    const chapterSubjects = keywordList.length
+      ? ['Intro', ...keywordList.slice(0, 4).map(capitalizeFirst), 'Final thoughts']
+      : ['Intro', 'The big picture', 'A simple walkthrough', 'Common mistakes', 'Next steps', 'Final thoughts'];
+    const chapterTimes = ['00:00', '00:45', '02:15', '04:00', '06:30', '08:45', '10:30'];
+    const chapters = chapterSubjects.map((subject, index) => {
+      return `${chapterTimes[index] || `${String(index * 2).padStart(2, '0')}:00`} — ${subject}`;
+    });
+
+    const paragraphs = [
+      `In this video, we explore ${displayTopic}.`,
+      'Whether you are starting from scratch or looking for a better approach, this walkthrough is built around practical ideas you can use right away.',
+      '',
+      'WHAT YOU’LL LEARN',
+      ...learningPoints,
+      '',
+      'SUGGESTED CHAPTERS (edit these to match your video)',
+      ...chapters,
+      '',
+      'RESOURCES & LINKS',
+      '• Add the main resource or link mentioned in this video',
+      '• Add any tools, templates or references here',
+      '• Add your social links here',
+      '',
+      'CONNECT',
+      'Subscribe for more practical creator content: [add your channel link]',
+      '',
+      'If this video helped, leave a like and share it with someone working on the same thing.',
+      '',
+      'HASHTAGS',
+      hashtags.join(' ')
+    ];
+
+    return paragraphs.join('\n');
+  }
+
+  function initDescriptionGenerator() {
+    const form = $('#descriptionForm');
+    if (!form) return;
+
+    const topicInput = $('#descriptionTopic');
+    const keywordsInput = $('#descriptionKeywords');
+    const error = $('#descriptionTopicError');
+    const output = $('#descriptionOutput');
+    const panel = $('#descriptionOutputPanel');
+    const outputLabel = $('#descriptionOutputLabel');
+    const button = $('.generate-btn', form);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = validateTopic(topicInput, error);
+      if (!topic) return;
+      const keywords = parseKeywords(keywordsInput.value);
+
+      await runGeneration({
+        button,
+        output,
+        panel,
+        copyKind: 'description',
+        outputLabel,
+        loadingLabel: 'Writing description…',
+        resultLabel: 'Structured description draft',
+        skeletonRows: 7,
+        task: () => generateDescription(topic, keywords),
+        render: (description) => {
+          generated.description = description;
+          renderDescription(output, description);
+          if (outputLabel) {
+            outputLabel.textContent = `Description draft • ${description.length.toLocaleString()} characters`;
+          }
+        }
+      });
+    });
+  }
+
+  function renderDescription(output, description) {
+    const layout = makeElement('div', 'description-layout');
+    const preview = makeElement('div', 'description-preview', description);
+    const meta = makeElement('div', 'description-meta');
+    meta.append(
+      makeElement('span', '', 'Editable plain-text draft'),
+      makeElement('span', '', `${description.length.toLocaleString()} / 5,000 chars`)
+    );
+    layout.append(preview, meta);
+    output.replaceChildren(layout);
+  }
+
+  /* ------------------------------------------------------------------
+     Hashtag generator
+     ------------------------------------------------------------------ */
+
+  const HASHTAG_FALLBACKS = [
+    'YouTube', 'YouTubeTips', 'CreatorTips', 'ContentCreator', 'VideoCreator',
+    'Tutorial', 'HowTo', 'LearnOnYouTube', 'ContentStrategy', 'CreativeProcess',
+    'YouTubeChannel', 'VideoTips', 'CreatorEconomy', 'MakeBetterVideos', 'CreatorCommunity'
+  ];
+
+  function normalizeHashtag(value) {
+    const parts = value
+      .trim()
+      .split(/\s+/)
+      .map((part) => part.replace(/[^\p{L}\p{N}]/gu, ''))
+      .filter(Boolean);
+
+    if (!parts.length) return '';
+
+    const camelCase = parts
+      .map((part, index) => (index === 0 ? capitalizeFirst(part) : capitalizeFirst(part.toLowerCase())))
+      .join('');
+
+    if (camelCase.length < 3) return '';
+    const tag = `#${camelCase}`;
+    return tag.length <= 32 ? tag : '';
+  }
+
+  function generateHashtags(topic, count = 15) {
+    const words = getTopicWords(topic);
+    const meaningful = getMeaningfulWords(topic);
+    const candidates = [];
+
+    const add = (raw) => {
+      const tag = normalizeHashtag(raw);
+      if (!tag) return;
+      if (candidates.some((item) => item.toLowerCase() === tag.toLowerCase())) return;
+      candidates.push(tag);
+    };
+
+    if (meaningful.length) {
+      add(meaningful.slice(0, 4).join(' '));
+      meaningful.slice(0, 5).forEach((word) => add(word));
+
+      for (let index = 0; index < Math.min(meaningful.length - 1, 4); index += 1) {
+        add(`${meaningful[index]} ${meaningful[index + 1]}`);
+      }
+
+      const firstTwo = meaningful.slice(0, 2).join(' ');
+      add(`${firstTwo} tips`);
+      add(`${firstTwo} tutorial`);
+    }
+
+    if (!meaningful.length && words.length) {
+      add(words.slice(0, 3).join(' '));
+    }
+
+    HASHTAG_FALLBACKS.forEach(add);
+
+    return candidates.slice(0, count);
+  }
+
+  function initHashtagGenerator() {
+    const form = $('#hashtagsForm');
+    if (!form) return;
+
+    const input = $('#hashtagsTopic');
+    const error = $('#hashtagsTopicError');
+    const output = $('#hashtagsOutput');
+    const panel = $('#hashtagsOutputPanel');
+    const outputLabel = $('#hashtagsOutputLabel');
+    const button = $('.generate-btn', form);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = validateTopic(input, error);
+      if (!topic) return;
+
+      await runGeneration({
+        button,
+        output,
+        panel,
+        copyKind: 'hashtags',
+        outputLabel,
+        loadingLabel: 'Building hashtags…',
+        resultLabel: '15 hashtags ready to copy',
+        skeletonRows: 6,
+        task: () => generateHashtags(topic, 15),
+        render: (hashtags) => {
+          generated.hashtags = hashtags;
+          renderHashtags(output, hashtags);
+          if (outputLabel) outputLabel.textContent = `${hashtags.length} hashtags ready to copy`;
+        }
+      });
+    });
+  }
+
+  function renderHashtags(output, hashtags) {
+    const cloud = makeElement('div', 'chip-cloud');
+
+    hashtags.forEach((hashtag) => {
+      const chip = makeElement('button', 'hashtag-chip');
+      chip.type = 'button';
+      chip.dataset.copyText = hashtag;
+      chip.setAttribute('aria-label', `Copy hashtag ${hashtag}`);
+      chip.title = `Copy ${hashtag}`;
+      chip.appendChild(makeElement('span', '', hashtag));
+      chip.append(makeIcon('copy', 'copy-icon'), makeIcon('check', 'check-icon'));
+      cloud.appendChild(chip);
+    });
+
+    output.replaceChildren(cloud);
+  }
+
+  /* ------------------------------------------------------------------
+     YouTube tag generator
+     ------------------------------------------------------------------ */
+
+  function generateTags(topic) {
+    const base = cleanTopic(topic).replace(/[.!?]+$/, '').toLowerCase();
+    const meaningful = getMeaningfulWords(topic);
+    const candidates = [];
+
+    const add = (raw) => {
+      const tag = cleanTopic(String(raw).toLowerCase());
+      if (tag.length < 2 || tag.length > 60) return;
+      if (candidates.some((item) => item.toLowerCase() === tag)) return;
+      candidates.push(tag);
+    };
+
+    add(base);
+    if (!/^how\b/i.test(base)) add(`how to ${base}`);
+    add(`${base} tutorial`);
+    add(`${base} tips`);
+    add(`${base} for beginners`);
+    add(`${base} guide`);
+    add(`${base} 2026`);
+    add(`${base} step by step`);
+    add(`${base} explained`);
+    add(`${base} mistakes`);
+    add(`best ${base}`);
+    add(`${base} ideas`);
+
+    if (meaningful.length) {
+      add(meaningful.join(' '));
+      add(meaningful.slice(0, 2).join(' '));
+      meaningful.slice(0, 4).forEach((word) => add(word));
+      add(`${meaningful.slice(0, 2).join(' ')} tutorial`);
+      add(`${meaningful.slice(0, 2).join(' ')} tips`);
+    }
+
+    [
+      'youtube', 'youtube tutorial', 'youtube tips', 'creator tips', 'content creator',
+      'video tutorial', 'learn on youtube', 'video creator', 'content creation',
+      'creative workflow', 'youtube creator', 'make better videos'
+    ].forEach(add);
+
+    const selected = [];
+    let characterCount = 0;
+
+    for (const tag of candidates) {
+      const addition = (selected.length ? 2 : 0) + tag.length;
+      if (characterCount + addition > 500) continue;
+      selected.push(tag);
+      characterCount += addition;
+      if (selected.length >= 28) break;
+    }
+
+    return selected;
+  }
+
+  function initTagGenerator() {
+    const form = $('#tagsForm');
+    if (!form) return;
+
+    const input = $('#tagsTopic');
+    const error = $('#tagsTopicError');
+    const output = $('#tagsOutput');
+    const panel = $('#tagsOutputPanel');
+    const outputLabel = $('#tagsOutputLabel');
+    const button = $('.generate-btn', form);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = validateTopic(input, error);
+      if (!topic) return;
+
+      await runGeneration({
+        button,
+        output,
+        panel,
+        copyKind: 'tags',
+        outputLabel,
+        loadingLabel: 'Building tag set…',
+        resultLabel: 'Search tags ready to copy',
+        skeletonRows: 6,
+        task: () => generateTags(topic),
+        render: (tags) => {
+          generated.tags = tags;
+          renderTags(output, tags);
+          const chars = tags.join(', ').length;
+          if (outputLabel) outputLabel.textContent = `${tags.length} search tags • ${chars} / 500 characters`;
+        }
+      });
+    });
+  }
+
+  function renderTags(output, tags) {
+    const cloud = makeElement('div', 'chip-cloud');
+    tags.forEach((tag) => {
+      const chip = makeElement('span', 'tag-chip', tag);
+      cloud.appendChild(chip);
+    });
+
+    const combined = tags.join(', ');
+    const percentage = Math.min(100, (combined.length / 500) * 100);
+    const summary = makeElement('div', 'tag-summary');
+    const row = makeElement('div', 'tag-summary-row');
+    row.append(
+      makeElement('span', '', `${tags.length} tags • comma-separated`),
+      makeElement('span', '', `${combined.length} / 500 characters`)
+    );
+
+    const meter = makeElement('div', 'tag-meter');
+    const meterFill = makeElement('span');
+    meterFill.style.width = `${percentage}%`;
+    meter.appendChild(meterFill);
+    summary.append(row, meter);
+
+    output.replaceChildren(cloud, summary);
+  }
+
+  /* ------------------------------------------------------------------
+     Thumbnail concept generator
+     ------------------------------------------------------------------ */
+
+  function generateThumbnails(topic) {
+    const meaningful = getMeaningfulWords(topic);
+    const subject = (meaningful.slice(0, 2).join(' ') || 'YOUR TOPIC').toUpperCase();
+    const primary = (meaningful[0] || 'IDEA').toUpperCase();
+
+    return [
+      {
+        name: 'The bold statement',
+        text: `${subject} MADE SIMPLE`,
+        background: 'Deep navy-to-violet gradient with a soft spotlight behind the subject and a subtle grain texture.',
+        composition: 'Subject on the right third. Large two-line text on the left with one accent word in electric blue. Keep the edges dark and uncluttered.',
+        palette: ['#080b18', '#6a8dff', '#b56cff', '#f5f7ff'],
+        theme: 1
+      },
+      {
+        name: 'The honest close-up',
+        text: 'THE HONEST TRUTH',
+        background: 'Moody charcoal backdrop with a blue rim light from the left and a faint atmospheric haze.',
+        composition: 'Tight crop of a face or hands, focused expression, small text block in the top-left with a thin underline. Add one circled detail.',
+        palette: ['#111420', '#314d8f', '#8ba5ff', '#f2f5ff'],
+        theme: 2
+      },
+      {
+        name: 'The split decision',
+        text: 'BEFORE / AFTER',
+        background: 'Muted slate on the left, saturated blue-violet on the right, divided by a crisp 4px white line.',
+        composition: 'Duplicate the subject on both sides in a matching pose. Two small labels, plus one arrow or bracket pointing to the key improvement.',
+        palette: ['#272b38', '#40507a', '#8b5cf6', '#ffffff'],
+        theme: 3
+      },
+      {
+        name: 'The number hook',
+        text: '5 THINGS',
+        background: 'Almost-black background with a giant outlined number and soft blue light streaks in the lower corner.',
+        composition: 'Oversized number behind the subject. Subject on the right half. Keep the top-left clear for the text and use one bright accent shape.',
+        palette: ['#05070d', '#1c2a57', '#6a8dff', '#a56bff'],
+        theme: 4
+      },
+      {
+        name: 'The clean setup',
+        text: `THE ${primary} SETUP`,
+        background: 'Deep navy flat-lay surface with two or three relevant props and one diagonal band of warm light.',
+        composition: 'Overhead shot with objects arranged on a diagonal. Put the text in the upper third and highlight one item with a circular outline.',
+        palette: ['#0b1022', '#1b3b68', '#6a8dff', '#ef7ac8'],
+        theme: 5
+      }
+    ];
+  }
+
+  function formatThumbnailConcept(concept, index) {
+    return [
+      `${index + 1}. ${concept.name}`,
+      `Suggested text: ${concept.text}`,
+      `Background: ${concept.background}`,
+      `Composition: ${concept.composition}`,
+      `Palette: ${concept.palette.join(', ')}`
+    ].join('\n');
+  }
+
+  function initThumbnailGenerator() {
+    const form = $('#thumbnailsForm');
+    if (!form) return;
+
+    const input = $('#thumbnailsTopic');
+    const error = $('#thumbnailsTopicError');
+    const output = $('#thumbnailsOutput');
+    const panel = $('#thumbnailsOutputPanel');
+    const outputLabel = $('#thumbnailsOutputLabel');
+    const button = $('.generate-btn', form);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const topic = validateTopic(input, error);
+      if (!topic) return;
+
+      await runGeneration({
+        button,
+        output,
+        panel,
+        copyKind: 'thumbnails',
+        outputLabel,
+        loadingLabel: 'Sketching concepts…',
+        resultLabel: '5 visual directions ready',
+        skeletonRows: 5,
+        task: () => generateThumbnails(topic),
+        render: (concepts) => {
+          generated.thumbnails = concepts;
+          renderThumbnails(output, concepts);
+          if (outputLabel) outputLabel.textContent = '5 visual directions ready';
+        }
+      });
+    });
+  }
+
+  function renderThumbnails(output, concepts) {
+    const list = makeElement('div', 'thumb-concept-list');
+
+    concepts.forEach((concept, index) => {
+      const card = makeElement('article', 'thumb-card');
+
+      const visual = makeElement('div', `thumb-visual thumb-theme-${concept.theme}`);
+      visual.appendChild(makeElement('span', '', concept.text));
+
+      const info = makeElement('div', 'thumb-info');
+      const head = makeElement('div', 'thumb-info-head');
+      const title = makeElement('strong', '', `${String(index + 1).padStart(2, '0')} · ${concept.name}`);
+
+      const copyButton = makeElement('button', 'copy-icon-btn');
+      copyButton.type = 'button';
+      copyButton.dataset.copyText = formatThumbnailConcept(concept, index);
+      copyButton.setAttribute('aria-label', `Copy thumbnail concept ${index + 1}: ${concept.name}`);
+      copyButton.title = 'Copy concept';
+      copyButton.append(makeIcon('copy', 'copy-icon'), makeIcon('check', 'check-icon'));
+      head.append(title, copyButton);
+
+      const details = document.createElement('dl');
+      details.className = 'thumb-details';
+
+      const detailRows = [
+        ['Text', concept.text],
+        ['Background', concept.background],
+        ['Composition', concept.composition]
+      ];
+
+      detailRows.forEach(([label, value]) => {
+        const row = makeElement('div', 'thumb-detail');
+        row.append(makeElement('dt', '', label), makeElement('dd', '', value));
+        details.appendChild(row);
+      });
+
+      const palette = makeElement('div', 'thumb-palette');
+      palette.setAttribute('aria-label', 'Suggested color palette');
+      concept.palette.forEach((color) => {
+        const swatch = makeElement('span');
+        swatch.style.backgroundColor = color;
+        swatch.title = color;
+        palette.appendChild(swatch);
+      });
+
+      info.append(head, details, palette);
+      card.append(visual, info);
+      list.appendChild(card);
+    });
+
+    output.replaceChildren(list);
+  }
+
+  /* ------------------------------------------------------------------
+     Planner
+     ------------------------------------------------------------------ */
+
+  function createPlannerId() {
+    return `idea_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function initFieldErrorHandling() {
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.matches('input, textarea')) return;
+
+      const field = target.closest('.field');
+      if (!field) return;
+
+      const describedBy = target.getAttribute('aria-describedby') || '';
+      const errorId = describedBy.split(/\s+/).find((id) => id.endsWith('Error'));
+      const errorElement = errorId ? document.getElementById(errorId) : field.querySelector('.field-error');
+
+      if (errorElement && errorElement.classList.contains('is-visible')) {
+        clearFieldError(target, errorElement);
+      }
+    });
+  }
+
+  function initPlanner() {
+    const form = $('#plannerForm');
+    const list = $('#plannerList');
+    const titleInput = $('#plannerTitle');
+    const notesInput = $('#plannerNotes');
+    const titleError = $('#plannerTitleError');
+    const clearButton = $('#clearCompletedBtn');
+    if (!form || !list || !titleInput) return;
+
+    storageAvailable = detectStorage();
+    applyStorageState();
+
+    plannerIdeas = loadPlanner();
+    renderPlanner();
+    updatePlannerSavedLabel(plannerIdeas.length ? 'Loaded from this browser' : 'Ready');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = cleanTopic(titleInput.value);
+
+      if (title.length < 3) {
+        setFieldError(titleInput, titleError, 'Give your idea a title with at least 3 characters.');
+        titleInput.focus();
+        return;
+      }
+
+      if (plannerIdeas.length >= MAX_IDEAS) {
+        showToast(`Your planner is full (${MAX_IDEAS} ideas). Delete one before adding another.`, 'error');
+        return;
+      }
+
+      if (plannerIdeas.some((idea) => idea.title.toLowerCase() === title.toLowerCase())) {
+        setFieldError(titleInput, titleError, 'That idea is already in your planner.');
+        titleInput.focus();
+        return;
+      }
+
+      clearFieldError(titleInput, titleError);
+
+      plannerIdeas.unshift({
+        id: createPlannerId(),
+        title: title.slice(0, 100),
+        notes: cleanTopic(notesInput ? notesInput.value : '').slice(0, 240),
+        done: false,
+        createdAt: Date.now()
+      });
+
+      persistPlanner();
+      renderPlanner();
+      resetClearCompletedButton();
+
+      form.reset();
+      updateCounter(titleInput);
+      if (notesInput) updateCounter(notesInput);
+      titleInput.focus();
+      showToast('Idea added to your planner.');
+
+      if (list.scrollTop > 0) list.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+
+    titleInput.addEventListener('input', () => {
+      if (titleInput.classList.contains('has-error')) clearFieldError(titleInput, titleError);
+    });
+
+    if (clearButton) {
+      clearButton.addEventListener('click', handleClearCompleted);
+    }
+
+    list.addEventListener('change', (event) => {
+      const checkbox = event.target;
+      if (!(checkbox instanceof HTMLInputElement)) return;
+      if (checkbox.dataset.action !== 'toggle') return;
+
+      const item = checkbox.closest('.planner-item');
+      if (!item) return;
+      const idea = plannerIdeas.find((entry) => entry.id === item.dataset.id);
+      if (!idea) return;
+
+      idea.done = checkbox.checked;
+      persistPlanner();
+      renderPlanner();
+      resetClearCompletedButton();
+
+      const restoredItem = $$('.planner-item', list).find((element) => element.dataset.id === idea.id);
+      const restoredCheckbox = restoredItem ? $('input[data-action="toggle"]', restoredItem) : null;
+      if (restoredCheckbox) restoredCheckbox.focus({ preventScroll: true });
+    });
+
+    list.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const deleteButton = target.closest('[data-action="delete"]');
+      if (!deleteButton) return;
+
+      const item = deleteButton.closest('.planner-item');
+      const idea = item ? plannerIdeas.find((entry) => entry.id === item.dataset.id) : null;
+      if (!idea) return;
+
+      plannerIdeas = plannerIdeas.filter((entry) => entry.id !== idea.id);
+      persistPlanner();
+      renderPlanner();
+      resetClearCompletedButton();
+      showToast('Idea removed from your planner.');
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key !== null && event.key !== STORAGE_KEY) return;
+      storageAvailable = detectStorage();
+      applyStorageState();
+      plannerIdeas = loadPlanner();
+      renderPlanner();
+      updatePlannerSavedLabel('Synced from another tab');
+    });
+  }
+
+  function detectStorage() {
+    try {
+      const testKey = '__creatorkit_storage_test__';
+      window.localStorage.setItem(testKey, '1');
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function loadPlanner() {
+    let raw = null;
+
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      storageAvailable = false;
+      applyStorageState();
+      return [];
+    }
+
+    if (!raw) return [];
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+
+      const normalized = [];
+      parsed.slice(0, MAX_IDEAS).forEach((entry) => {
+        const idea = normalizePlannerIdea(entry);
+        if (idea) normalized.push(idea);
+      });
+      return normalized;
+    } catch (error) {
+      // Ignore malformed saved data rather than breaking the planner.
+      return [];
+    }
+  }
+
+  function normalizePlannerIdea(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    const title = typeof raw.title === 'string' ? cleanTopic(raw.title).slice(0, 100) : '';
+    if (!title) return null;
+
+    const notes = typeof raw.notes === 'string' ? cleanTopic(raw.notes).slice(0, 240) : '';
+    const createdAtValue = Number(raw.createdAt);
+
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : createPlannerId(),
+      title,
+      notes,
+      done: raw.done === true || raw.completed === true,
+      createdAt: Number.isFinite(createdAtValue) && createdAtValue > 0 ? createdAtValue : Date.now()
+    };
+  }
+
+  function persistPlanner() {
+    if (!storageAvailable) {
+      updatePlannerSavedLabel('Not saved — storage unavailable');
+      return false;
+    }
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerIdeas));
+      updatePlannerSavedLabel();
+      return true;
+    } catch (error) {
+      storageAvailable = false;
+      applyStorageState();
+      updatePlannerSavedLabel('Not saved — storage unavailable');
+      showToast('Browser storage is full or unavailable. This idea will last until you close the tab.', 'error');
+      return false;
+    }
+  }
+
+  function applyStorageState() {
+    const warning = $('#plannerStorageWarning');
+    if (warning) warning.hidden = storageAvailable;
+  }
+
+  function updatePlannerSavedLabel(text) {
+    const label = $('#plannerUpdatedLabel');
+    if (!label) return;
+
+    if (typeof text === 'string' && text) {
+      label.textContent = text;
+      return;
+    }
+
+    label.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
+  function renderPlanner() {
+    const list = $('#plannerList');
+    if (!list) return;
+
+    const total = plannerIdeas.length;
+    const done = plannerIdeas.filter((idea) => idea.done).length;
+    const active = total - done;
+
+    const totalLabel = $('#plannerTotal');
+    const activeLabel = $('#plannerActive');
+    const doneLabel = $('#plannerDone');
+    const sidebarCount = $('#plannerSidebarCount');
+
+    if (totalLabel) totalLabel.textContent = String(total);
+    if (activeLabel) activeLabel.textContent = String(active);
+    if (doneLabel) doneLabel.textContent = String(done);
+    if (sidebarCount) sidebarCount.textContent = String(total);
+
+    const empty = $('#plannerEmpty');
+    if (empty) empty.hidden = total > 0;
+
+    const existingItems = $('.planner-items', list);
+    if (existingItems) existingItems.remove();
+
+    if (total > 0) {
+      const container = makeElement('div', 'planner-items');
+      plannerIdeas.forEach((idea) => container.appendChild(createPlannerItem(idea)));
+      list.appendChild(container);
+    }
+
+    const clearButton = $('#clearCompletedBtn');
+    if (clearButton) clearButton.hidden = done === 0;
+  }
+
+  function createPlannerItem(idea) {
+    const item = makeElement('article', `planner-item${idea.done ? ' is-done' : ''}`);
+    item.dataset.id = idea.id;
+
+    const checkLabel = makeElement('label', 'planner-check');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = idea.done;
+    checkbox.dataset.action = 'toggle';
+    checkbox.setAttribute('aria-label', idea.done ? `Mark "${idea.title}" as in progress` : `Mark "${idea.title}" complete`);
+    const box = makeElement('span');
+    box.setAttribute('aria-hidden', 'true');
+    checkLabel.append(checkbox, box);
+
+    const main = makeElement('div', 'planner-item-main');
+    main.appendChild(makeElement('span', 'planner-item-title', idea.title));
+
+    if (idea.notes) {
+      main.appendChild(makeElement('p', 'planner-item-notes', idea.notes));
+    }
+
+    const meta = makeElement('div', 'planner-item-meta');
+    meta.append(
+      makeElement('span', '', idea.done ? 'Completed' : 'In progress'),
+      makeElement('span', '', formatIdeaDate(idea.createdAt))
+    );
+    main.appendChild(meta);
+
+    const deleteButton = makeElement('button', 'planner-delete');
+    deleteButton.type = 'button';
+    deleteButton.dataset.action = 'delete';
+    deleteButton.setAttribute('aria-label', `Delete idea: ${idea.title}`);
+    deleteButton.title = 'Delete idea';
+    deleteButton.appendChild(makeIcon('trash'));
+
+    item.append(checkLabel, main, deleteButton);
+    return item;
+  }
+
+  function formatIdeaDate(timestamp) {
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return 'Added recently';
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    const daysAgo = Math.round((startOfToday - startOfDate) / 86400000);
+
+    if (daysAgo <= 0) return 'Added today';
+    if (daysAgo === 1) return 'Added yesterday';
+    return `Added ${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  }
+
+  function handleClearCompleted() {
+    const completedCount = plannerIdeas.filter((idea) => idea.done).length;
+    if (!completedCount) {
+      showToast('There are no completed ideas to clear.', 'error');
+      resetClearCompletedButton();
+      return;
+    }
+
+    if (!clearCompletedArmed) {
+      clearCompletedArmed = true;
+      const button = $('#clearCompletedBtn');
+      const label = $('#clearCompletedLabel');
+      if (button) button.classList.add('is-confirming');
+      if (label) label.textContent = `Clear ${completedCount}? Click again`;
+      clearCompletedTimer = window.setTimeout(resetClearCompletedButton, 4200);
+      return;
+    }
+
+    plannerIdeas = plannerIdeas.filter((idea) => !idea.done);
+    resetClearCompletedButton();
+    persistPlanner();
+    renderPlanner();
+    showToast(`${completedCount} completed ${completedCount === 1 ? 'idea' : 'ideas'} cleared.`);
+  }
+
+  function resetClearCompletedButton() {
+    if (clearCompletedTimer) {
+      window.clearTimeout(clearCompletedTimer);
+      clearCompletedTimer = null;
+    }
+    clearCompletedArmed = false;
+
+    const button = $('#clearCompletedBtn');
+    const label = $('#clearCompletedLabel');
+    if (button) button.classList.remove('is-confirming');
+    if (label) label.textContent = 'Clear completed';
+  }
+
+  /* ------------------------------------------------------------------
+     FAQ + footer
+     ------------------------------------------------------------------ */
+
+  function initFaqBehaviour() {
+    const items = $$('.faq-item');
+    if (!items.length) return;
+
+    items.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) return;
+        items.forEach((other) => {
+          if (other !== item && other.open) other.open = false;
+        });
+      });
+    });
+  }
+
+  function initFooterYear() {
+    const year = $('#currentYear');
+    if (!year) return;
+    year.textContent = String(new Date().getFullYear());
+  }
+
+})();
