@@ -1697,5 +1697,171 @@
     if (!year) return;
     year.textContent = String(new Date().getFullYear());
   }
+/* CreatorKit Supabase Authentication */
+async function initCreatorKitAuth() {
+  const SUPABASE_URL = 'https://bjnpqatguryhgpeizmsr.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP';
 
+  if (!window.supabase) {
+    alert('Authentication could not load. Please refresh.');
+    return;
+  }
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const root = document.createElement('div');
+  root.id = 'ck-auth-root';
+
+  root.innerHTML = `
+    <style>
+      body.ck-locked > *:not(#ck-auth-root) {
+        display: none !important;
+      }
+      #ck-auth-root {
+        font-family: Arial, sans-serif;
+      }
+      .ck-auth-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #080b18;
+        color: white;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .ck-auth-card {
+        width: 100%;
+        max-width: 390px;
+        padding: 32px;
+        box-sizing: border-box;
+        border: 1px solid #29334c;
+        border-radius: 18px;
+        background: #111827;
+      }
+      .ck-auth-card h1 { text-align:center; }
+      .ck-auth-card input {
+        width:100%;
+        padding:14px;
+        margin:9px 0;
+        box-sizing:border-box;
+        border-radius:9px;
+        border:1px solid #39445d;
+        background:#080b18;
+        color:white;
+      }
+      .ck-auth-card button {
+        width:100%;
+        padding:14px;
+        margin-top:12px;
+        border:0;
+        border-radius:9px;
+        background:#647cff;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;
+      }
+      .ck-auth-card p { text-align:center; color:#aab4ca; }
+      .ck-auth-card .ck-switch {
+        background:transparent;
+        border:1px solid #39445d;
+      }
+      #ck-auth-message { font-size:13px; }
+      #ck-logout {
+        position:fixed;
+        z-index:99999;
+        top:15px;
+        right:15px;
+        width:auto;
+        padding:10px 15px;
+      }
+    </style>
+    <div class="ck-auth-screen">
+      <div class="ck-auth-card">
+        <h1>CreatorKit</h1>
+        <p id="ck-auth-heading">Welcome back!</p>
+        <form id="ck-auth-form">
+          <input id="ck-auth-email" type="email"
+            placeholder="Email address" required>
+          <input id="ck-auth-password" type="password"
+            placeholder="Password (minimum 6 characters)"
+            minlength="6" required>
+          <button id="ck-auth-submit" type="submit">Sign In</button>
+        </form>
+        <button class="ck-switch" id="ck-auth-switch">
+          Create an account
+        </button>
+        <p id="ck-auth-message"></p>
+      </div>
+    </div>
+  `;
+
+  document.body.prepend(root);
+
+  let signup = false;
+  const form = root.querySelector('#ck-auth-form');
+  const message = root.querySelector('#ck-auth-message');
+  const submit = root.querySelector('#ck-auth-submit');
+
+  root.querySelector('#ck-auth-switch').onclick = () => {
+    signup = !signup;
+    root.querySelector('#ck-auth-heading').textContent =
+      signup ? 'Create your account' : 'Welcome back!';
+    submit.textContent = signup ? 'Sign Up' : 'Sign In';
+    root.querySelector('#ck-auth-switch').textContent =
+      signup ? 'Already have an account? Sign In' : 'Create an account';
+    message.textContent = '';
+  };
+
+  function updateSession(session) {
+    document.body.classList.toggle('ck-locked', !session);
+
+    let logout = document.getElementById('ck-logout');
+    if (session && !logout) {
+      logout = document.createElement('button');
+      logout.id = 'ck-logout';
+      logout.textContent = 'Logout';
+      logout.onclick = async () => {
+        await client.auth.signOut();
+      };
+      document.body.appendChild(logout);
+    } else if (!session && logout) {
+      logout.remove();
+    }
+  }
+
+  const { data } = await client.auth.getSession();
+  updateSession(data.session);
+
+  client.auth.onAuthStateChange((_event, session) => {
+    updateSession(session);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    message.textContent = 'Please wait...';
+
+    const email = root.querySelector('#ck-auth-email').value.trim();
+    const password = root.querySelector('#ck-auth-password').value;
+
+    const result = signup
+      ? await client.auth.signUp({ email, password })
+      : await client.auth.signInWithPassword({ email, password });
+
+    submit.disabled = false;
+
+    if (result.error) {
+      message.textContent = result.error.message;
+    } else if (signup && !result.data.session) {
+      message.textContent = 'Check your email to confirm your account.';
+    } else {
+      message.textContent = 'Success!';
+    }
+  });
+}
+
+initCreatorKitAuth();
 })();
