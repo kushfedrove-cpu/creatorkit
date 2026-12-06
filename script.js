@@ -1697,168 +1697,147 @@
     if (!year) return;
     year.textContent = String(new Date().getFullYear());
   }
-/* CreatorKit Supabase Authentication */
+/* CreatorKit Supabase Authentication — public homepage, gated studio */
 async function initCreatorKitAuth() {
   const SUPABASE_URL = 'https://bjnpqatguryhgpeizmsr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP';
 
   if (!window.supabase) {
-    alert('Authentication could not load. Please refresh.');
+    console.error('CreatorKit authentication library did not load.');
     return;
   }
 
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let currentSession = null;
+  let signup = false;
+  let pendingToolAction = false;
+
+  const navActions = document.querySelector('.nav-actions');
+  if (navActions) {
+    const authActions = document.createElement('div');
+    authActions.className = 'ck-nav-auth';
+    authActions.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="ck-login-open">Log in</button><button type="button" class="btn btn-primary btn-sm" id="ck-signup-open">Sign up</button>';
+    navActions.insertBefore(authActions, navActions.firstChild);
+  }
 
   const root = document.createElement('div');
   root.id = 'ck-auth-root';
-
   root.innerHTML = `
     <style>
-      body.ck-locked > *:not(#ck-auth-root) {
-        display: none !important;
-      }
-      #ck-auth-root {
-        font-family: Arial, sans-serif;
-      }
-      .ck-auth-screen {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #080b18;
-        color: white;
-        padding: 20px;
-        box-sizing: border-box;
-      }
-      .ck-auth-card {
-        width: 100%;
-        max-width: 390px;
-        padding: 32px;
-        box-sizing: border-box;
-        border: 1px solid #29334c;
-        border-radius: 18px;
-        background: #111827;
-      }
-      .ck-auth-card h1 { text-align:center; }
-      .ck-auth-card input {
-        width:100%;
-        padding:14px;
-        margin:9px 0;
-        box-sizing:border-box;
-        border-radius:9px;
-        border:1px solid #39445d;
-        background:#080b18;
-        color:white;
-      }
-      .ck-auth-card button {
-        width:100%;
-        padding:14px;
-        margin-top:12px;
-        border:0;
-        border-radius:9px;
-        background:#647cff;
-        color:white;
-        font-weight:bold;
-        cursor:pointer;
-      }
-      .ck-auth-card p { text-align:center; color:#aab4ca; }
-      .ck-auth-card .ck-switch {
-        background:transparent;
-        border:1px solid #39445d;
-      }
-      #ck-auth-message { font-size:13px; }
-      #ck-logout {
-        position:fixed;
-        z-index:99999;
-        top:15px;
-        right:15px;
-        width:auto;
-        padding:10px 15px;
-      }
+      .ck-nav-auth{display:flex;align-items:center;gap:8px;margin-right:10px}
+      #ck-auth-root{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:20px;background:rgba(3,5,12,.78);backdrop-filter:blur(10px);font-family:inherit}
+      #ck-auth-root.is-open{display:grid}
+      .ck-auth-card{position:relative;width:min(100%,410px);padding:30px;box-sizing:border-box;border:1px solid var(--border, #29334c);border-radius:18px;background:var(--surface, #111827);color:var(--text, #fff);box-shadow:0 24px 80px #0009}
+      .ck-auth-card h2{margin:0 0 8px;text-align:center}
+      .ck-auth-card p{color:var(--text-muted,#aab4ca);text-align:center}
+      .ck-auth-card input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:9px;border:1px solid var(--border,#39445d);background:var(--bg,#080b18);color:inherit}
+      .ck-auth-card button{cursor:pointer}
+      .ck-auth-card .ck-auth-submit{width:100%;margin-top:12px}
+      .ck-auth-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:inherit;font-size:24px}
+      .ck-auth-switch{display:block;width:100%;margin-top:12px;padding:10px;border:0;background:transparent;color:var(--accent,#8da2ff)}
+      #ck-auth-message{min-height:20px;font-size:13px}
+      body.ck-auth-locked #studio{position:relative}
+      @media(max-width:640px){.ck-nav-auth{gap:5px;margin-right:4px}.ck-nav-auth .btn{padding:8px 10px;font-size:12px}}
     </style>
-    <div class="ck-auth-screen">
-      <div class="ck-auth-card">
-        <h1>CreatorKit</h1>
-        <p id="ck-auth-heading">Welcome back!</p>
-        <form id="ck-auth-form">
-          <input id="ck-auth-email" type="email"
-            placeholder="Email address" required>
-          <input id="ck-auth-password" type="password"
-            placeholder="Password (minimum 6 characters)"
-            minlength="6" required>
-          <button id="ck-auth-submit" type="submit">Sign In</button>
-        </form>
-        <button class="ck-switch" id="ck-auth-switch">
-          Create an account
-        </button>
-        <p id="ck-auth-message"></p>
-      </div>
+    <div class="ck-auth-card" role="dialog" aria-modal="true" aria-labelledby="ck-auth-heading">
+      <button type="button" class="ck-auth-close" id="ck-auth-close" aria-label="Close">×</button>
+      <h2 id="ck-auth-heading">Welcome back</h2>
+      <p id="ck-auth-subtitle">Log in to unlock CreatorKit tools.</p>
+      <form id="ck-auth-form">
+        <input id="ck-auth-email" type="email" placeholder="Email address" autocomplete="email" required>
+        <input id="ck-auth-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" autocomplete="current-password" required>
+        <button class="btn btn-primary ck-auth-submit" id="ck-auth-submit" type="submit">Log in</button>
+      </form>
+      <button class="ck-auth-switch" id="ck-auth-switch" type="button">New here? Create an account</button>
+      <p id="ck-auth-message" aria-live="polite"></p>
     </div>
   `;
+  document.body.appendChild(root);
 
-  document.body.prepend(root);
-
-  let signup = false;
-  const form = root.querySelector('#ck-auth-form');
   const message = root.querySelector('#ck-auth-message');
+  const form = root.querySelector('#ck-auth-form');
   const submit = root.querySelector('#ck-auth-submit');
 
-  root.querySelector('#ck-auth-switch').onclick = () => {
-    signup = !signup;
-    root.querySelector('#ck-auth-heading').textContent =
-      signup ? 'Create your account' : 'Welcome back!';
-    submit.textContent = signup ? 'Sign Up' : 'Sign In';
-    root.querySelector('#ck-auth-switch').textContent =
-      signup ? 'Already have an account? Sign In' : 'Create an account';
+  function openAuth(makeSignup = false) {
+    signup = makeSignup;
+    root.classList.add('is-open');
+    root.querySelector('#ck-auth-heading').textContent = signup ? 'Create your account' : 'Welcome back';
+    root.querySelector('#ck-auth-subtitle').textContent = signup ? 'Sign up to unlock all CreatorKit tools.' : 'Log in to unlock CreatorKit tools.';
+    submit.textContent = signup ? 'Create account' : 'Log in';
+    root.querySelector('#ck-auth-switch').textContent = signup ? 'Already have an account? Log in' : 'New here? Create an account';
+    root.querySelector('#ck-auth-password').autocomplete = signup ? 'new-password' : 'current-password';
     message.textContent = '';
-  };
+    root.querySelector('#ck-auth-email').focus();
+  }
+  function closeAuth() { root.classList.remove('is-open'); }
+
+  document.getElementById('ck-login-open')?.addEventListener('click', () => openAuth(false));
+  document.getElementById('ck-signup-open')?.addEventListener('click', () => openAuth(true));
+  root.querySelector('#ck-auth-close').addEventListener('click', closeAuth);
+  root.addEventListener('click', (event) => { if (event.target === root) closeAuth(); });
+  root.querySelector('#ck-auth-switch').addEventListener('click', () => openAuth(!signup));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAuth(); });
 
   function updateSession(session) {
-    document.body.classList.toggle('ck-locked', !session);
-
-    let logout = document.getElementById('ck-logout');
-    if (session && !logout) {
-      logout = document.createElement('button');
-      logout.id = 'ck-logout';
-      logout.textContent = 'Logout';
-      logout.onclick = async () => {
-        await client.auth.signOut();
-      };
-      document.body.appendChild(logout);
-    } else if (!session && logout) {
-      logout.remove();
-    }
+    currentSession = session;
+    document.body.classList.toggle('ck-auth-locked', !session);
+    const oldLogout = document.getElementById('ck-logout');
+    if (session) {
+      closeAuth();
+      if (!oldLogout && navActions) {
+        const logout = document.createElement('button');
+        logout.type = 'button';
+        logout.id = 'ck-logout';
+        logout.className = 'btn btn-ghost btn-sm';
+        logout.textContent = 'Log out';
+        logout.addEventListener('click', async () => { await client.auth.signOut(); });
+        navActions.appendChild(logout);
+      }
+    } else if (oldLogout) oldLogout.remove();
   }
 
-  const { data } = await client.auth.getSession();
-  updateSession(data.session);
+  // Keep the homepage public; require an account only when opening or using the studio.
+  document.addEventListener('click', (event) => {
+    if (currentSession) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const toolAction = target.closest('#studio, [data-open-tool]');
+    if (!toolAction) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    pendingToolAction = true;
+    openAuth(false);
+  }, true);
 
-  client.auth.onAuthStateChange((_event, session) => {
-    updateSession(session);
-  });
+  const { data, error } = await client.auth.getSession();
+  if (error) console.error('Could not restore CreatorKit session:', error);
+  updateSession(data?.session || null);
+  client.auth.onAuthStateChange((_event, session) => updateSession(session));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    submit.disabled = true;
-    message.textContent = 'Please wait...';
-
     const email = root.querySelector('#ck-auth-email').value.trim();
     const password = root.querySelector('#ck-auth-password').value;
-
+    submit.disabled = true;
+    message.textContent = signup ? 'Creating your account…' : 'Logging in…';
     const result = signup
       ? await client.auth.signUp({ email, password })
       : await client.auth.signInWithPassword({ email, password });
-
     submit.disabled = false;
-
     if (result.error) {
       message.textContent = result.error.message;
     } else if (signup && !result.data.session) {
-      message.textContent = 'Check your email to confirm your account.';
+      message.textContent = 'Check your email to confirm your account, then log in.';
     } else {
       message.textContent = 'Success!';
+      if (result.data.session) {
+        closeAuth();
+        if (pendingToolAction) {
+          pendingToolAction = false;
+          document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
     }
   });
 }
