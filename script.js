@@ -1894,7 +1894,9 @@ async function initCreatorKitAuth() {
     if (currentSession) return;
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    const toolAction = target.closest('#studio, [data-open-tool]');
+    // Only intercept explicit tool-entry actions. Do not block ordinary
+    // clicks on forms, inputs, copy buttons, and controls inside the studio.
+    const toolAction = target.closest('[data-open-tool], .tool-tab[data-tool]');
     if (!toolAction) return;
     event.preventDefault();
     event.stopPropagation();
