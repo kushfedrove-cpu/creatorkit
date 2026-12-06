@@ -25,7 +25,7 @@
     [...panes.querySelectorAll(".tool-pane")].forEach(panel => {
       if (!["panel-home","panel-ai-studio"].includes(panel.id)) panel.remove();
     });
-    $("#ckCreditMeter")?.remove();
+
 
     const homeTab=$("#tab-home");
     const aiTab=$("#tab-ai-studio");
@@ -132,6 +132,7 @@
       if(!value){status.textContent="Pehle apna text paste karo.";return;}
       if(!select.value){status.textContent="Pehle Load voices dabao aur voice select karo.";return;}
       const b=$("#ckUtilGenerate");b.disabled=true;b.textContent="Generating…";status.textContent="ElevenLabs is creating your voiceover…";
+      if(window.CKCredits && !window.CKCredits.consume(2))return;
       try{
         const result=await request({action:"tts",voice_id:select.value,text:value});
         const blob=new Blob([Uint8Array.from(atob(result.audio),(c)=>c.charCodeAt(0))],{type:"audio/mpeg"});
@@ -143,10 +144,10 @@
     });
   }
   function wireChapters(){
-    $("#ckMakeChapters")?.addEventListener("click",()=>{const lines=$("#ckChapterInput").value.split(/\n/).map(x=>x.trim()).filter(Boolean);const valid=lines.filter(x=>/^\d{1,2}:\d{2}(:\d{2})?\s+[-–—:]\s*.+/.test(x));const out=$("#ckChapterOutput");if(!valid.length){out.textContent="Add chapters like 00:00 - Intro. First chapter should start at 00:00.";return;}if(!/^0:00(:00)?\s+[-–—:]/.test(valid[0])){out.textContent="YouTube chapters should start at 00:00. Add an opening chapter first.";return;}out.textContent=valid.join("\n");});
+    $("#ckMakeChapters")?.addEventListener("click",()=>{if(window.CKCredits&&!window.CKCredits.consume(2))return;const lines=$("#ckChapterInput").value.split(/\n/).map(x=>x.trim()).filter(Boolean);const valid=lines.filter(x=>/^\d{1,2}:\d{2}(:\d{2})?\s+[-–—:]\s*.+/.test(x));const out=$("#ckChapterOutput");if(!valid.length){out.textContent="Add chapters like 00:00 - Intro. First chapter should start at 00:00.";return;}if(!/^0:00(:00)?\s+[-–—:]/.test(valid[0])){out.textContent="YouTube chapters should start at 00:00. Add an opening chapter first.";return;}out.textContent=valid.join("\n");});
   }
   function wireThumbnail(){
-    $("#ckThumbFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{$("#ckThumbStage").innerHTML='<div class="ck-thumb-preview-wrap"><img src="'+url+'" alt="Thumbnail preview"></div><div class="ck-thumb-phone"><img src="'+url+'" alt="Thumbnail phone preview"></div>';$("#ckThumbInfo").textContent=f.name+" · "+img.naturalWidth+" × "+img.naturalHeight+" px · "+(Math.abs(img.naturalWidth/img.naturalHeight-16/9)<.02?"16:9 ratio":"Check the 16:9 ratio");};img.src=url;});
+    $("#ckThumbFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(window.CKCredits&&!window.CKCredits.consume(2)){e.target.value="";return;}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{$("#ckThumbStage").innerHTML='<div class="ck-thumb-preview-wrap"><img src="'+url+'" alt="Thumbnail preview"></div><div class="ck-thumb-phone"><img src="'+url+'" alt="Thumbnail phone preview"></div>';$("#ckThumbInfo").textContent=f.name+" · "+img.naturalWidth+" × "+img.naturalHeight+" px · "+(Math.abs(img.naturalWidth/img.naturalHeight-16/9)<.02?"16:9 ratio":"Check the 16:9 ratio");};img.src=url;});
   }
   function wireChecklist(){
     const boxes=[...document.querySelectorAll("#ckUploadChecks input")], count=$("#ckCheckCount");
@@ -155,16 +156,16 @@
     $("#ckResetChecks")?.addEventListener("click",()=>{boxes.forEach(x=>x.checked=false);update();});
   }
   function wireComments(){
-    $("#ckDraftReply")?.addEventListener("click",()=>{const comment=$("#ckCommentText").value.trim(),style=$("#ckCommentStyle").value,out=$("#ckReplyOutput");if(!comment){out.textContent="Pehle viewer ka comment paste karo.";return;}const lead={Friendly:"Thanks for watching! 😊",Thankful:"Thank you so much for your support!",Professional:"Thank you for taking the time to share your feedback.",Funny:"Haha, appreciate you being here! 😄"}[style];out.textContent=lead+" "+(comment.includes("?")?"I'll try to cover this in an upcoming video.":"Really glad you joined the conversation. What would you like to see next?");});
+    $("#ckDraftReply")?.addEventListener("click",()=>{if(window.CKCredits&&!window.CKCredits.consume(2))return;const comment=$("#ckCommentText").value.trim(),style=$("#ckCommentStyle").value,out=$("#ckReplyOutput");if(!comment){out.textContent="Pehle viewer ka comment paste karo.";return;}const lead={Friendly:"Thanks for watching! 😊",Thankful:"Thank you so much for your support!",Professional:"Thank you for taking the time to share your feedback.",Funny:"Haha, appreciate you being here! 😄"}[style];out.textContent=lead+" "+(comment.includes("?")?"I'll try to cover this in an upcoming video.":"Really glad you joined the conversation. What would you like to see next?");});
   }
   function wireFileChecker(){
-    $("#ckVideoFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;const size=f.size<1024**3?(f.size/1024**2).toFixed(1)+" MB":(f.size/1024**3).toFixed(2)+" GB";$("#ckVideoInfo").innerHTML="<b>"+esc(f.name)+"</b><p>Size: "+size+"</p><p>Type: "+esc(f.type||"Not reported")+"</p><p>Last modified: "+new Date(f.lastModified).toLocaleString()+"</p>";});
+    $("#ckVideoFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(window.CKCredits&&!window.CKCredits.consume(2)){e.target.value="";return;}const size=f.size<1024**3?(f.size/1024**2).toFixed(1)+" MB":(f.size/1024**3).toFixed(2)+" GB";$("#ckVideoInfo").innerHTML="<b>"+esc(f.name)+"</b><p>Size: "+size+"</p><p>Type: "+esc(f.type||"Not reported")+"</p><p>Last modified: "+new Date(f.lastModified).toLocaleString()+"</p>";});
   }
   function wirePlanner(){
     const key="ck.creator.upload-plans.v1", form=$("#ckPlanForm"), out=$("#ckPlanList");
     const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]");}catch(_){return[];}};
     const render=()=>{const plans=read().sort((a,b)=>a.date.localeCompare(b.date));out.innerHTML=plans.length?plans.map(p=>'<div class="ck-plan-row"><div><b>'+esc(p.title)+'</b><small>'+esc(p.date)+' · '+esc(p.format)+'</small><p>'+esc(p.notes)+'</p></div><button type="button" data-remove-plan="'+esc(p.id)+'" aria-label="Remove plan">×</button></div>').join(""):"No uploads planned yet.";};
-    form?.addEventListener("submit",e=>{e.preventDefault();const plans=read();plans.push({id:String(Date.now()),title:$("#ckPlanTitle").value.trim(),date:$("#ckPlanDate").value,format:$("#ckPlanFormat").value,notes:$("#ckPlanNotes").value.trim()});localStorage.setItem(key,JSON.stringify(plans));form.reset();render();});
+    form?.addEventListener("submit",e=>{e.preventDefault();if(window.CKCredits&&!window.CKCredits.consume(2))return;const plans=read();plans.push({id:String(Date.now()),title:$("#ckPlanTitle").value.trim(),date:$("#ckPlanDate").value,format:$("#ckPlanFormat").value,notes:$("#ckPlanNotes").value.trim()});localStorage.setItem(key,JSON.stringify(plans));form.reset();render();});
     out?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-plan]");if(!b)return;localStorage.setItem(key,JSON.stringify(read().filter(p=>p.id!==b.dataset.removePlan)));render();});
     render();
   }
