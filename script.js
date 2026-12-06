@@ -2011,7 +2011,7 @@ async function initCreatorKitAuth() {
   if (navActions) navActions.appendChild(accountRoot);
   else document.body.appendChild(accountRoot);
   const topUpgrade = accountRoot.querySelector('#ck-top-upgrade');
-  if (navActions && topUpgrade) navActions.insertBefore(topUpgrade, accountRoot);
+  // Keep Upgrade inside the signed-in account wrap, immediately before Account.
   const scrollUpgrade = document.createElement('button');
   scrollUpgrade.type = 'button';
   scrollUpgrade.id = 'ck-scroll-upgrade';
