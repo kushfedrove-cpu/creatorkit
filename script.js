@@ -1805,7 +1805,7 @@ async function initCreatorKitAuth() {
       .ck-upgrade-features li{display:flex;align-items:flex-start;gap:8px}
       .ck-upgrade-check{color:#7a49e8;font-weight:900}
       .is-premium .ck-upgrade-check{color:#d18b16}
-      .ck-upgrade-cta{width:100%;min-height:47px;margin-top:auto;border:0;border-radius:12px;background:linear-gradient(100deg,#6d65f5,#963fe9);color:#fff;font:700 14px inherit;cursor:pointer;box-shadow:0 9px 20px #7d55e533}
+      .ck-upgrade-cta{width:100%;min-height:47px;margin-top:auto;border:0;border-radius:12px;background:linear-gradient(100deg,#6d65f5,#963fe9);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 9px 20px #7d55e533}
       .is-premium .ck-upgrade-cta{background:linear-gradient(100deg,#f0b43c,#d98a0d);box-shadow:0 9px 20px #d99b2633}
       .ck-upgrade-foot{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f3f2fa;color:#646b83;text-align:center;font-size:12px;line-height:1.5}
       .ck-upgrade-foot strong{color:#3c4564}
@@ -1954,7 +1954,7 @@ async function initCreatorKitAuth() {
       if (!canUseTool(tool)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        alert('This tool is available on the Pro plan. Upgrade to Pro (₹199/month) to unlock it.');
+        openUpgrade(tool);
       }
     }, true);
   });
