@@ -98,7 +98,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unknown voice action." }, 400);
     }
 
-    const body = await req.json();
+    const body = requestBody;
     const task = String(body.task || "youtube-content");
     const topic = String(body.topic || "").trim().slice(0, 3000);
     const audience = String(body.audience || "YouTube viewers").trim().slice(0, 300);
