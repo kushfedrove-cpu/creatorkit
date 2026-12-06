@@ -1772,7 +1772,97 @@ async function initCreatorKitAuth() {
       <p id="ck-auth-message" aria-live="polite"></p>
     </div>
   `;
+
   document.body.appendChild(root);
+
+  // Upgrade modal for plan-locked tools.
+  const upgradeRoot = document.createElement('div');
+  upgradeRoot.id = 'ck-upgrade-root';
+  upgradeRoot.innerHTML = `
+    <style>
+      #ck-upgrade-root{position:fixed;inset:0;z-index:100001;display:none;place-items:center;padding:22px;background:rgba(28,31,57,.58);backdrop-filter:blur(9px);font-family:inherit;overflow-y:auto}
+      #ck-upgrade-root.is-open{display:grid}
+      .ck-upgrade-card{position:relative;width:min(100%,800px);margin:auto;padding:34px;border:1px solid #e8e4ff;border-radius:26px;background:linear-gradient(145deg,#fff 0%,#faf9ff 58%,#fffaf2 100%);color:#151a35;box-shadow:0 30px 100px rgba(24,19,65,.28);overflow:visible}
+      .ck-upgrade-close{position:absolute;right:17px;top:16px;width:38px;height:38px;border:0;border-radius:50%;background:#f0effb;color:#45436a;font-size:24px;cursor:pointer}
+      .ck-upgrade-hero{text-align:center;margin:0 auto 25px;max-width:560px}
+      .ck-upgrade-crown{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 13px;border-radius:22px;background:linear-gradient(145deg,#eee8ff,#dcd0ff);font-size:36px;box-shadow:0 12px 30px #7650e52b}
+      .ck-upgrade-kicker{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:30px;background:#f0eaff;color:#6941d9;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+      .ck-upgrade-hero h2{margin:12px 0 8px;font-size:clamp(25px,4vw,36px);line-height:1.12;letter-spacing:-.04em;color:#171b38}
+      .ck-upgrade-hero p{margin:0;color:#626985;font-size:15px;line-height:1.55}
+      .ck-upgrade-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+      .ck-upgrade-plan{position:relative;display:flex;flex-direction:column;padding:22px;border:1px solid #ded8ff;border-radius:19px;background:#fff;min-width:0}
+      .ck-upgrade-plan.is-pro{border:2px solid #8955f6;background:linear-gradient(150deg,#fff,#f7f2ff)}
+      .ck-upgrade-plan.is-premium{border-color:#f3dba9;background:linear-gradient(150deg,#fff,#fffaf0)}
+      .ck-upgrade-popular{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:30px;background:#7738ed;color:white;font-size:11px;font-weight:800}
+      .ck-upgrade-plan-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+      .ck-upgrade-plan-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:#eee7ff;color:#713fe2;font-size:20px}
+      .is-premium .ck-upgrade-plan-icon{background:#fff0ce;color:#c58313}
+      .ck-upgrade-plan h3{margin:0;color:#191d39;font-size:20px}
+      .ck-upgrade-plan-sub{margin:2px 0 0;color:#747b92;font-size:12px}
+      .ck-upgrade-price{margin:8px 0 16px;color:#171b35;font-size:32px;font-weight:850;letter-spacing:-.04em}
+      .ck-upgrade-price small{font-size:13px;font-weight:600;letter-spacing:0;color:#666d83}
+      .ck-upgrade-features{display:grid;gap:11px;margin:0 0 20px;padding:0;list-style:none;color:#353c59;font-size:13px}
+      .ck-upgrade-features li{display:flex;align-items:flex-start;gap:8px}
+      .ck-upgrade-check{color:#7a49e8;font-weight:900}
+      .is-premium .ck-upgrade-check{color:#d18b16}
+      .ck-upgrade-cta{width:100%;min-height:47px;margin-top:auto;border:0;border-radius:12px;background:linear-gradient(100deg,#6d65f5,#963fe9);color:#fff;font:700 14px inherit;cursor:pointer;box-shadow:0 9px 20px #7d55e533}
+      .is-premium .ck-upgrade-cta{background:linear-gradient(100deg,#f0b43c,#d98a0d);box-shadow:0 9px 20px #d99b2633}
+      .ck-upgrade-foot{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f3f2fa;color:#646b83;text-align:center;font-size:12px;line-height:1.5}
+      .ck-upgrade-foot strong{color:#3c4564}
+      @media(max-width:620px){#ck-upgrade-root{padding:12px;align-items:start}.ck-upgrade-card{padding:25px 16px 18px;border-radius:20px;margin:12px auto}.ck-upgrade-plans{grid-template-columns:1fr;gap:18px}.ck-upgrade-plan{padding:18px}.ck-upgrade-hero{padding:0 22px}.ck-upgrade-price{font-size:29px}}
+    </style>
+    <section class="ck-upgrade-card" role="dialog" aria-modal="true" aria-labelledby="ck-upgrade-title">
+      <button type="button" class="ck-upgrade-close" aria-label="Close upgrade dialog">×</button>
+      <div class="ck-upgrade-hero">
+        <div class="ck-upgrade-crown" aria-hidden="true">👑</div>
+        <span class="ck-upgrade-kicker">🔒 Plan upgrade</span>
+        <h2 id="ck-upgrade-title">Unlock this tool</h2>
+        <p id="ck-upgrade-description">This tool is included with a paid plan. Choose the plan that works for you.</p>
+      </div>
+      <div class="ck-upgrade-plans">
+        <article class="ck-upgrade-plan is-pro">
+          <span class="ck-upgrade-popular">✦ Most popular</span>
+          <div class="ck-upgrade-plan-head"><span class="ck-upgrade-plan-icon">⚡</span><div><h3>Pro</h3><p class="ck-upgrade-plan-sub">For growing creators</p></div></div>
+          <div class="ck-upgrade-price">₹199 <small>/ month</small></div>
+          <ul class="ck-upgrade-features">
+            <li><span class="ck-upgrade-check">✓</span> Unlock Tags and Thumbnail tools</li>
+            <li><span class="ck-upgrade-check">✓</span> Access all current Pro tools</li>
+            <li><span class="ck-upgrade-check">✓</span> 30 days of plan access after approval</li>
+          </ul>
+          <button type="button" class="ck-upgrade-cta" data-upgrade-plan="pro">Continue with Pro →</button>
+        </article>
+        <article class="ck-upgrade-plan is-premium">
+          <div class="ck-upgrade-plan-head"><span class="ck-upgrade-plan-icon">◆</span><div><h3>Premium</h3><p class="ck-upgrade-plan-sub">Everything in Pro</p></div></div>
+          <div class="ck-upgrade-price">₹499 <small>/ month</small></div>
+          <ul class="ck-upgrade-features">
+            <li><span class="ck-upgrade-check">✓</span> All current Pro tools</li>
+            <li><span class="ck-upgrade-check">✓</span> Support CreatorKit’s development</li>
+            <li><span class="ck-upgrade-check">✓</span> 30 days of plan access after approval</li>
+          </ul>
+          <button type="button" class="ck-upgrade-cta" data-upgrade-plan="premium">Continue with Premium →</button>
+        </article>
+      </div>
+      <p class="ck-upgrade-foot"><strong>🔐 Secure UPI payment</strong> · Submit your transaction reference on the next step. Your plan is activated after manual payment verification.</p>
+    </section>
+  `;
+  document.body.appendChild(upgradeRoot);
+  const closeUpgrade = () => upgradeRoot.classList.remove('is-open');
+  const openUpgrade = (tool) => {
+    const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator'})[tool] || 'this tool';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    upgradeRoot.classList.add('is-open');
+  };
+  upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
+  upgradeRoot.addEventListener('click', (event) => { if (event.target === upgradeRoot) closeUpgrade(); });
+  upgradeRoot.querySelectorAll('[data-upgrade-plan]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const planSelect = document.getElementById('ck-payment-plan');
+      if (planSelect) planSelect.value = button.dataset.upgradePlan;
+      closeUpgrade();
+      document.getElementById('pricing')?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeUpgrade(); });
 
   const message = root.querySelector('#ck-auth-message');
   const form = root.querySelector('#ck-auth-form');
@@ -1854,7 +1944,7 @@ async function initCreatorKitAuth() {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      alert('This tool is available on the Pro plan. Upgrade to Pro (₹199/month) to unlock it.');
+      openUpgrade(tool);
     }
   }, true);
 
