@@ -21,11 +21,12 @@ create table if not exists public.ck_payment_requests (
   reviewed_by uuid references auth.users(id)
 );
 alter table public.ck_payment_requests enable row level security;
+create unique index if not exists ck_payment_requests_unique_reference on public.ck_payment_requests (transaction_reference);
 drop policy if exists "Users create own payment requests" on public.ck_payment_requests;
 create policy "Users create own payment requests" on public.ck_payment_requests
   for insert to authenticated with check (
     user_id = auth.uid() and status = 'pending'
-    and exists (select 1 from auth.users u where u.id = auth.uid() and u.email = email)
+    and (auth.jwt() ->> 'email') = email
   );
 drop policy if exists "Users and admins read payment requests" on public.ck_payment_requests;
 create policy "Users and admins read payment requests" on public.ck_payment_requests
