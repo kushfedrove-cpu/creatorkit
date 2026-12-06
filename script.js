@@ -2119,7 +2119,7 @@ async function initCreatorKitAuth() {
       if (locked) {
         const badge = document.createElement('span');
         badge.className = 'ck-plan-lock';
-        badge.textContent = '🔒 PRO';
+        badge.textContent = '🔒 UPGRADE';
         tab.appendChild(badge);
       }
     });
