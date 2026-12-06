@@ -86,12 +86,19 @@
       ['The bold statement','Bold Statement'],['The honest close-up','Honest Close-up'],['The split decision','Before / After'],['The number hook','Number Hook'],['The clean setup','Clean Setup'],['Deep navy-to-violet gradient with a soft spotlight behind the subject and a subtle grain texture.','Deep navy-to-violet gradient rakhein, subject ke peeche soft spotlight aur halka grain texture add karein.'],['Subject on the right third. Large two-line text on the left with one accent word in electric blue. Keep the edges dark and uncluttered.','Subject ko right side rakhein. Left mein bada two-line text aur ek accent word electric blue mein rakhein. Edges dark aur clean rakhein.'],['Moody charcoal backdrop with a blue rim light from the left and a faint atmospheric haze.','Charcoal backdrop rakhein, left side se blue rim light aur halki atmospheric haze add karein.'],['Tight crop of a face or hands, focused expression, small text block in the top-left with a thin underline. Add one circled detail.','Face ya hands ka close-up rakhein. Top-left mein small text aur thin underline dein. Ek important detail ko circle karein.'],['Muted slate on the left, saturated blue-violet on the right, divided by a crisp 4px white line.','Left mein muted slate aur right mein bright blue-violet rakhein, beech mein clean white line add karein.'],['Duplicate the subject on both sides in a matching pose. Two small labels, plus one arrow or bracket pointing to the key improvement.','Subject ko dono sides par same pose mein dikhayein. Do small labels aur main improvement ki taraf arrow lagayein.'],['Almost-black background with a giant outlined number and soft blue light streaks in the lower corner.','Almost-black background par giant outlined number aur lower corner mein soft blue light streaks rakhein.'],['Oversized number behind the subject. Subject on the right half. Keep the top-left clear for the text and use one bright accent shape.','Subject ke peeche oversized number rakhein. Subject right half mein ho. Top-left text ke liye clear rakhein aur ek bright accent shape use karein.'],['Deep navy flat-lay surface with two or three relevant props and one diagonal band of warm light.','Deep navy flat-lay surface par 2-3 relevant props aur warm light ki diagonal beam rakhein.'],['Overhead shot with objects arranged on a diagonal. Put the text in the upper third and highlight one item with a circular outline.','Overhead shot lein aur objects diagonal arrange karein. Text upper third mein rakhein aur ek item ko circle se highlight karein.'],['Text','Text'],['Background','Background'],['Composition','Composition'],['MADE SIMPLE','Easy Banaya'],['THE HONEST TRUTH','Asli Sachchai'],['BEFORE / AFTER','Pehle / Baad Mein'],['5 THINGS','5 Zaroori Baatein'],['Suggested text:','Suggested text:'],['Background:','Background:'],['Composition:','Composition:'],['Palette:','Color Palette:']
     ]
   };
-  function getOutputLanguage() {
-    const control = $('#outputLanguage');
-    return control ? control.value : 'en';
+  function detectInputLanguage(inputText) {
+    const text = String(inputText || '').toLowerCase();
+    if (/[\\u0900-\\u097f]/.test(text)) return 'hi';
+    const hinglishWords = /\\b(hai|hain|ho|hu|haan|nahi|nahin|kya|kaise|kyu|kyun|kyunki|mera|meri|mere|tera|teri|tum|aap|hum|mein|main|mujhe|tujhe|ka|ki|ke|ko|se|par|aur|batao|banao|banaye|karo|karein|chahiye|wala|wali|liye|accha|acha|bhai|yaar|matlab|abhi|kal|aaj|video|youtube)\\b/i;
+    return hinglishWords.test(text) ? 'hinglish' : 'en';
   }
-  function localizeOutput(value) {
-    const language = getOutputLanguage();
+  function getOutputLanguage(inputText) {
+    const control = $('#outputLanguage');
+    const selected = control ? control.value : 'auto';
+    return selected === 'auto' ? detectInputLanguage(inputText) : selected;
+  }
+  function localizeOutput(value, inputText) {
+    const language = getOutputLanguage(inputText);
     if (language === 'en' || value == null) return value;
     const pairs = OUTPUT_TRANSLATIONS[language] || [];
     const replaceText = (input) => {
@@ -114,10 +121,10 @@
   function initOutputLanguage() {
     const control = $('#outputLanguage');
     if (!control) return;
-    try { control.value = localStorage.getItem(OUTPUT_LANGUAGE_KEY) || 'en'; } catch (error) {}
+    try { control.value = localStorage.getItem(OUTPUT_LANGUAGE_KEY) || 'auto'; } catch (error) {}
     control.addEventListener('change', () => {
       try { localStorage.setItem(OUTPUT_LANGUAGE_KEY, control.value); } catch (error) {}
-      showToast('Output language updated. Generate again to apply it.');
+      showToast(control.value === 'auto' ? 'Auto Detect is on. Suggestions will match your topic language.' : 'Output language updated. Generate again to apply it.');
     });
   }
 
@@ -842,7 +849,7 @@
         loadingLabel: 'Generating titles…',
         resultLabel: '10 title ideas ready to edit',
         skeletonRows: 7,
-        task: () => localizeOutput(generateTitles(topic)), 
+        task: () => localizeOutput(generateTitles(topic), topic), 
         render: (titles) => {
           generated.titles = titles;
           renderTitleResults(output, titles);
@@ -957,7 +964,7 @@
         loadingLabel: 'Writing description…',
         resultLabel: 'Structured description draft',
         skeletonRows: 7,
-        task: () => localizeOutput(generateDescription(topic, keywords)), 
+        task: () => localizeOutput(generateDescription(topic, keywords), topic + ' ' + keywords), 
         render: (description) => {
           generated.description = description;
           renderDescription(output, description);
@@ -1068,7 +1075,7 @@
         loadingLabel: 'Building hashtags…',
         resultLabel: '15 hashtags ready to copy',
         skeletonRows: 6,
-        task: () => localizeOutput(generateHashtags(topic, 15)), 
+        task: () => localizeOutput(generateHashtags(topic, 15), topic), 
         render: (hashtags) => {
           generated.hashtags = hashtags;
           renderHashtags(output, hashtags);
@@ -1177,7 +1184,7 @@
         loadingLabel: 'Building tag set…',
         resultLabel: 'Search tags ready to copy',
         skeletonRows: 6,
-        task: () => localizeOutput(generateTags(topic)), 
+        task: () => localizeOutput(generateTags(topic), topic), 
         render: (tags) => {
           generated.tags = tags;
           renderTags(output, tags);
@@ -1301,7 +1308,7 @@
         loadingLabel: 'Sketching concepts…',
         resultLabel: '5 visual directions ready',
         skeletonRows: 5,
-        task: () => localizeOutput(generateThumbnails(topic)), 
+        task: () => localizeOutput(generateThumbnails(topic), topic), 
         render: (concepts) => {
           generated.thumbnails = concepts;
           renderThumbnails(output, concepts);
