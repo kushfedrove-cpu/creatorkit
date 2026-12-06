@@ -1944,7 +1944,8 @@ async function initCreatorKitAuth() {
       </section>
     </div>
   `;
-  document.body.appendChild(accountRoot);
+  if (navActions) navActions.appendChild(accountRoot);
+  else document.body.appendChild(accountRoot);
   const accountMenu = accountRoot.querySelector('#ck-account-menu');
   const accountTrigger = accountRoot.querySelector('#ck-account-trigger');
   const accountOverlay = accountRoot.querySelector('#ck-account-overlay');
