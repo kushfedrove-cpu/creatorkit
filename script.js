@@ -54,6 +54,7 @@
     initHeader();
     initMobileMenu();
     initToolTabs();
+    initOutputLanguage();
     initToolLinks();
     initCounters();
     initExamples();
@@ -68,6 +69,56 @@
     initPlanner();
     initFaqBehaviour();
     initFooterYear();
+  }
+
+
+  /* Output language: English, Hindi and Hinglish */
+  const OUTPUT_LANGUAGE_KEY = 'creatorkit.output-language';
+  const OUTPUT_TRANSLATIONS = {
+    hi: [
+      ['A Practical Guide','एक आसान गाइड'],['What I Wish I Knew Sooner','जो मुझे पहले पता होना चाहिए था'],['The Truth About','की सच्चाई'],['What Actually Matters','असल में क्या मायने रखता है'],['A Realistic Look at','पर एक वास्तविक नज़र'],['Start to Finish','शुरुआत से अंत तक'],['7 Tips for','के लिए 7 टिप्स'],['Stop Overcomplicating','इसे मुश्किल बनाना बंद करें'],['Common Mistakes to Avoid','इन आम गलतियों से बचें'],['Explained Simply','आसान भाषा में समझाया गया'],['What Nobody Tells You About','जो आपको कोई नहीं बताता'],['Lessons From My First Attempt','मेरी पहली कोशिश से सीख'],['My Honest Thoughts on','पर मेरी सच्ची राय'],['for People Who Feel Behind','उन लोगों के लिए जो पीछे महसूस करते हैं'],['I Tried','मैंने आज़माया'],['Everything I’d Do Differently','वे चीज़ें जो मैं अलग करता'],['The Honest Version','बिना किसी दिखावे के'],['The Parts That Actually Matter','वे बातें जो सच में मायने रखती हैं'],['The Beginner’s Guide to','शुरुआती लोगों के लिए गाइड'],['The 10-Minute Guide to','10 मिनट में समझें'],['What I Learned From','से मैंने क्या सीखा'],['What to Do First','सबसे पहले क्या करें'],['Step-by-Step','स्टेप-बाय-स्टेप'],['Even If You’re Starting From Zero','भले ही आप बिल्कुल शुरुआत कर रहे हों'],['7 Mistakes to Avoid','इन 7 गलतियों से बचें'],['The Fastest Way to Learn','सीखने का सबसे तेज़ तरीका'],['A Simple Framework','एक आसान तरीका'],['Watch This Before You Try','आज़माने से पहले यह देखें'],['Complete Beginners','बिल्कुल नए लोगों के लिए'],['A Better Starting Point','शुरुआत करने का बेहतर तरीका'],['My Honest Advice on','पर मेरी सच्ची सलाह'],
+      ['In this video, we explore','इस वीडियो में हम जानेंगे'],['Whether you are starting from scratch or looking for a better approach, this walkthrough is built around practical ideas you can use right away.','चाहे आप शुरुआत कर रहे हों या बेहतर तरीका ढूंढ रहे हों, इस वीडियो में ऐसे आसान और काम के तरीके हैं जिन्हें आप तुरंत अपना सकते हैं।'],['WHAT YOU’LL LEARN','इस वीडियो में आप सीखेंगे'],['A practical look at','के बारे में आसान जानकारी'],['The core idea behind','का मुख्य विचार'],['A simple process you can follow','एक आसान प्रक्रिया जिसे आप अपना सकते हैं'],['Common mistakes to avoid','वे आम गलतियाँ जिनसे बचना चाहिए'],['How to adapt this to your own setup','इसे अपने तरीके से कैसे अपनाएं'],['Where to go next after this video','इस वीडियो के बाद आगे क्या करें'],['SUGGESTED CHAPTERS (edit these to match your video)','सुझाए गए चैप्टर्स (अपने वीडियो के अनुसार बदलें)'],['Final thoughts','आखिरी बातें'],['The big picture','पूरी तस्वीर'],['A simple walkthrough','आसान तरीका'],['Common mistakes','आम गलतियाँ'],['Next steps','अगले कदम'],['RESOURCES & LINKS','संसाधन और लिंक'],['Add the main resource or link mentioned in this video','इस वीडियो में बताए गए मुख्य लिंक या संसाधन जोड़ें'],['Add any tools, templates or references here','यहाँ टूल्स, टेम्पलेट या रेफरेंस जोड़ें'],['Add your social links here','यहाँ अपने सोशल लिंक जोड़ें'],['CONNECT','जुड़ें'],['Subscribe for more practical creator content: [add your channel link]','ऐसे ही काम के क्रिएटर कंटेंट के लिए सब्सक्राइब करें: [अपने चैनल का लिंक जोड़ें]'],['If this video helped, leave a like and share it with someone working on the same thing.','अगर यह वीडियो मददगार लगा हो, तो लाइक करें और इसे ऐसे व्यक्ति के साथ शेयर करें जो इसी पर काम कर रहा है।'],['HASHTAGS','हैशटैग'],
+      ['The bold statement','दमदार बात'],['The honest close-up','सच्चाई के करीब'],['The split decision','पहले और बाद में'],['The number hook','नंबर वाला हुक'],['The clean setup','साफ-सुथरा सेटअप'],['MADE SIMPLE','आसान बनाया'],['THE HONEST TRUTH','पूरी सच्चाई'],['BEFORE / AFTER','पहले / बाद में'],['5 THINGS','5 ज़रूरी बातें'],['THE',''],['SETUP','सेटअप'],['Suggested text:','सुझाया गया टेक्स्ट:'],['Background:','बैकग्राउंड:'],['Composition:','डिज़ाइन:'],['Palette:','कलर पैलेट:']
+    ],
+    hinglish: [
+      ['A Practical Guide','Easy Guide'],['What I Wish I Knew Sooner','Kaash Ye Pehle Pata Hota'],['The Truth About','Ki Asli Sachchai'],['What Actually Matters','Asal Mein Kya Zaroori Hai'],['A Realistic Look at','Par Ek Real Nazar'],['Start to Finish','Shuruaat Se End Tak'],['7 Tips for','Ke Liye 7 Tips'],['Stop Overcomplicating','Isse Mushkil Banana Band Karo'],['Common Mistakes to Avoid','In Common Mistakes Se Bacho'],['Explained Simply','Easy Language Mein Samjhaya'],['What Nobody Tells You About','Jo Aapko Koi Nahi Batata'],['Lessons From My First Attempt','Meri First Try Se Seekh'],['My Honest Thoughts on','Par Meri Honest Rai'],['for People Who Feel Behind','Un Logon Ke Liye Jo Peeche Feel Karte Hain'],['I Tried','Maine Try Kiya'],['Everything I’d Do Differently','Jo Main Alag Tarike Se Karta'],['The Honest Version','Bina Fake Hype Ke'],['The Parts That Actually Matter','Jo Sach Mein Matter Karta Hai'],['The Beginner’s Guide to','Beginners Ke Liye Guide'],['The 10-Minute Guide to','10 Minutes Mein Samjho'],['What I Learned From','Se Maine Kya Seekha'],['What to Do First','Sabse Pehle Kya Karein'],['Step-by-Step','Step-by-Step'],['Even If You’re Starting From Zero','Agar Aap Zero Se Start Kar Rahe Ho Tab Bhi'],['7 Mistakes to Avoid','In 7 Mistakes Se Bacho'],['The Fastest Way to Learn','Seekhne Ka Fastest Tarika'],['A Simple Framework','Ek Simple Tarika'],['Watch This Before You Try','Try Karne Se Pehle Ye Dekho'],['Complete Beginners','Bilkul New Beginners Ke Liye'],['A Better Starting Point','Start Karne Ka Better Tarika'],['My Honest Advice on','Par Meri Honest Advice'],
+      ['In this video, we explore','Is video mein hum jaanenge'],['Whether you are starting from scratch or looking for a better approach, this walkthrough is built around practical ideas you can use right away.','Chahe aap scratch se start kar rahe ho ya better approach chahte ho, is video mein practical ideas hain jinhe aap turant use kar sakte ho.'],['WHAT YOU’LL LEARN','IS VIDEO MEIN AAP SEEKHOGE'],['A practical look at','Ke baare mein practical jaankari'],['The core idea behind','Ka main idea'],['A simple process you can follow','Ek simple process jise aap follow kar sakte ho'],['Common mistakes to avoid','Common mistakes jinse bachna hai'],['How to adapt this to your own setup','Ise apne setup ke hisaab se kaise use karein'],['Where to go next after this video','Is video ke baad next kya karein'],['SUGGESTED CHAPTERS (edit these to match your video)','SUGGESTED CHAPTERS (apne video ke hisaab se edit karein)'],['Final thoughts','Last baatein'],['The big picture','Overall picture'],['A simple walkthrough','Simple walkthrough'],['Common mistakes','Common mistakes'],['Next steps','Next steps'],['RESOURCES & LINKS','RESOURCES & LINKS'],['Add the main resource or link mentioned in this video','Video mein bataya main resource ya link add karein'],['Add any tools, templates or references here','Yahan tools, templates ya references add karein'],['Add your social links here','Yahan apne social links add karein'],['CONNECT','CONNECT'],['Subscribe for more practical creator content: [add your channel link]','Aise hi practical creator content ke liye subscribe karein: [apna channel link add karein]'],['If this video helped, leave a like and share it with someone working on the same thing.','Agar video helpful laga, like karein aur kisi aise person ke saath share karein jo isi par kaam kar raha hai.'],['HASHTAGS','HASHTAGS'],
+      ['The bold statement','Bold Statement'],['The honest close-up','Honest Close-up'],['The split decision','Before / After'],['The number hook','Number Hook'],['The clean setup','Clean Setup'],['MADE SIMPLE','Easy Banaya'],['THE HONEST TRUTH','Asli Sachchai'],['BEFORE / AFTER','Pehle / Baad Mein'],['5 THINGS','5 Zaroori Baatein'],['Suggested text:','Suggested text:'],['Background:','Background:'],['Composition:','Composition:'],['Palette:','Color Palette:']
+    ]
+  };
+  function getOutputLanguage() {
+    const control = $('#outputLanguage');
+    return control ? control.value : 'en';
+  }
+  function localizeOutput(value) {
+    const language = getOutputLanguage();
+    if (language === 'en' || value == null) return value;
+    const pairs = OUTPUT_TRANSLATIONS[language] || [];
+    const replaceText = (input) => {
+      let result = String(input);
+      pairs.forEach(([from, to]) => { result = result.split(from).join(to); });
+      if (language === 'hi') {
+        result = result.replace(/\b(tips|tutorial|guide|beginners|beginner|youtube|video|setup)\b/gi, (word) => ({tips:'टिप्स',tutorial:'ट्यूटोरियल',guide:'गाइड',beginners:'शुरुआती',beginner:'शुरुआती',youtube:'यूट्यूब',video:'वीडियो',setup:'सेटअप'}[word.toLowerCase()] || word));
+      } else {
+        result = result.replace(/\b(tips|tutorial|guide|beginners|beginner|youtube|video|setup)\b/gi, (word) => ({tips:'Tips',tutorial:'Tutorial',guide:'Guide',beginners:'Beginners',beginner:'Beginner',youtube:'YouTube',video:'Video',setup:'Setup'}[word.toLowerCase()] || word));
+      }
+      return result;
+    };
+    if (Array.isArray(value)) {
+      return value.map((item) => item && typeof item === 'object'
+        ? Object.fromEntries(Object.entries(item).map(([key, val]) => [key, Array.isArray(val) ? val : typeof val === 'string' ? replaceText(val) : val]))
+        : replaceText(item));
+    }
+    return replaceText(value);
+  }
+  function initOutputLanguage() {
+    const control = $('#outputLanguage');
+    if (!control) return;
+    try { control.value = localStorage.getItem(OUTPUT_LANGUAGE_KEY) || 'en'; } catch (error) {}
+    control.addEventListener('change', () => {
+      try { localStorage.setItem(OUTPUT_LANGUAGE_KEY, control.value); } catch (error) {}
+      showToast('Output language updated. Generate again to apply it.');
+    });
   }
 
   /* ------------------------------------------------------------------
@@ -791,7 +842,7 @@
         loadingLabel: 'Generating titles…',
         resultLabel: '10 title ideas ready to edit',
         skeletonRows: 7,
-        task: () => generateTitles(topic),
+        task: () => localizeOutput(generateTitles(topic)), 
         render: (titles) => {
           generated.titles = titles;
           renderTitleResults(output, titles);
@@ -906,7 +957,7 @@
         loadingLabel: 'Writing description…',
         resultLabel: 'Structured description draft',
         skeletonRows: 7,
-        task: () => generateDescription(topic, keywords),
+        task: () => localizeOutput(generateDescription(topic, keywords)), 
         render: (description) => {
           generated.description = description;
           renderDescription(output, description);
@@ -1017,7 +1068,7 @@
         loadingLabel: 'Building hashtags…',
         resultLabel: '15 hashtags ready to copy',
         skeletonRows: 6,
-        task: () => generateHashtags(topic, 15),
+        task: () => localizeOutput(generateHashtags(topic, 15)), 
         render: (hashtags) => {
           generated.hashtags = hashtags;
           renderHashtags(output, hashtags);
@@ -1126,7 +1177,7 @@
         loadingLabel: 'Building tag set…',
         resultLabel: 'Search tags ready to copy',
         skeletonRows: 6,
-        task: () => generateTags(topic),
+        task: () => localizeOutput(generateTags(topic)), 
         render: (tags) => {
           generated.tags = tags;
           renderTags(output, tags);
@@ -1250,7 +1301,7 @@
         loadingLabel: 'Sketching concepts…',
         resultLabel: '5 visual directions ready',
         skeletonRows: 5,
-        task: () => generateThumbnails(topic),
+        task: () => localizeOutput(generateThumbnails(topic)), 
         render: (concepts) => {
           generated.thumbnails = concepts;
           renderThumbnails(output, concepts);
