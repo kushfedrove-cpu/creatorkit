@@ -1802,7 +1802,7 @@ async function initCreatorKitAuth() {
       message.textContent = 'Connecting to ' + provider[0].toUpperCase() + provider.slice(1) + '…';
       const { error } = await client.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: window.location.origin }
+        options: { redirectTo: 'https://creatorkit-sepia.vercel.app/' }
       });
       if (error) message.textContent = error.message;
     });
