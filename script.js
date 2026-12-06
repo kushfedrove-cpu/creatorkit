@@ -1940,6 +1940,7 @@ async function initCreatorKitAuth() {
   if (paymentForm && paymentFormPlaceholder) paymentFormHome.insertBefore(paymentFormPlaceholder, paymentForm);
   const closePayment = () => {
     paymentRoot.classList.remove('is-open');
+    paymentRoot.style.display = 'none';
     if (paymentForm && paymentFormPlaceholder?.parentNode) paymentFormPlaceholder.parentNode.insertBefore(paymentForm, paymentFormPlaceholder);
   };
   paymentRoot.querySelector('.ck-payment-close').addEventListener('click', closePayment);
@@ -1954,14 +1955,16 @@ async function initCreatorKitAuth() {
     if (paymentForm) paymentRoot.querySelector('#ck-payment-form-slot').appendChild(paymentForm);
     closeUpgrade();
     paymentRoot.classList.add('is-open');
+    paymentRoot.style.display = 'grid';
   };
-  upgradeRoot.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('[data-upgrade-plan]') : null;
-    if (!button || !upgradeRoot.contains(button)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    openPaymentForPlan(button.dataset.upgradePlan);
-  }, true);
+  // Bind directly to each plan CTA so payment opens reliably on every click.
+  upgradeRoot.querySelectorAll('[data-upgrade-plan]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openPaymentForPlan(button.getAttribute('data-upgrade-plan'));
+    });
+  });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeUpgrade(); });
 
 
