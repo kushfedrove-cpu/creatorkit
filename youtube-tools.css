@@ -140,3 +140,24 @@ body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
 .ck-home-card strong,.ck-new-pane h2,.ck-new-pane h3,.ck-home-pane h2,.ck-home-pane h3{line-height:1.25}
 .ck-credit-cost{font-size:11px!important;font-weight:600;white-space:nowrap}
 @media(max-width:640px){.ck-new-pane,.ck-home-pane{font-size:14px}.ck-new-pane p,.ck-home-pane p{font-size:13px}}
+
+
+/* Readable workspace typography */
+.ck-home-pane,.ck-new-pane,.ck-credit-meter{font-size:15px;line-height:1.6}
+.ck-home-pane p,.ck-new-pane p,.ck-new-pane small,.ck-home-pane small,.ck-credit-meter small{font-size:14px;line-height:1.6}
+.ck-home-kicker,.ck-home-section-head>span,.ck-home-credits span{font-size:12px}
+.ck-home-section-head h3{font-size:20px}
+.ck-home-section-head p{font-size:14px}
+.ck-home-card-copy strong{font-size:14px}
+.ck-home-card-copy small{font-size:12px}
+.studio-sidebar .tool-tab-text strong{font-size:13px}
+.studio-sidebar .tool-tab-text small{font-size:11px}
+.studio-sidebar .nav-section-label{font-size:11px}
+.studio-sidebar .ck-credit-meter{font-size:14px}
+.ck-new-pane label{font-size:14px}
+.ck-credit-cost{font-size:12px!important}
+@media(max-width:640px){
+  .ck-home-pane,.ck-new-pane{font-size:15px}
+  .ck-home-pane p,.ck-new-pane p,.ck-new-pane small,.ck-home-pane small{font-size:14px}
+  .studio-sidebar .tool-tab-text strong{font-size:12px}
+}
