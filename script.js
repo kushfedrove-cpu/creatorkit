@@ -1915,12 +1915,47 @@ async function initCreatorKitAuth() {
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
   upgradeRoot.addEventListener('click', (event) => { if (event.target === upgradeRoot) closeUpgrade(); });
+  const paymentRoot = document.createElement('div');
+  paymentRoot.id = 'ck-payment-modal';
+  paymentRoot.innerHTML = `
+    <style>
+      #ck-payment-modal{position:fixed;inset:0;z-index:100003;display:none;place-items:center;padding:18px;background:rgba(20,24,45,.62);backdrop-filter:blur(8px);overflow-y:auto}
+      #ck-payment-modal.is-open{display:grid}
+      .ck-payment-card{position:relative;width:min(100%,540px);max-height:92vh;overflow:auto;padding:28px;border-radius:22px;background:#fff;color:#171b35;box-shadow:0 25px 90px #11182755}
+      .ck-payment-card h2{margin:0 0 8px;font-size:25px}.ck-payment-card p{color:#626985;line-height:1.55}
+      .ck-payment-close{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:26px;cursor:pointer;color:#596078}
+      .ck-payment-upi{padding:14px;border-radius:12px;background:#f5f2ff;margin:16px 0;color:#34304d}
+      .ck-payment-upi strong{font-size:17px}
+    </style>
+    <section class="ck-payment-card" role="dialog" aria-modal="true" aria-labelledby="ck-payment-title">
+      <button type="button" class="ck-payment-close" aria-label="Close">×</button>
+      <h2 id="ck-payment-title">Complete your plan upgrade</h2>
+      <p id="ck-payment-summary">Pay using any UPI app, then submit your transaction reference below.</p>
+      <div class="ck-payment-upi"><strong>UPI ID: kush1881@fam</strong><p style="margin:6px 0 0">Pay the exact plan amount shown above. Your plan activates after manual verification.</p></div>
+      <div id="ck-payment-form-slot"></div>
+    </section>`;
+  document.body.appendChild(paymentRoot);
+  const paymentForm = document.getElementById('ck-payment-request');
+  const paymentFormHome = paymentForm?.parentElement;
+  const paymentFormPlaceholder = paymentForm ? document.createComment('payment form location') : null;
+  if (paymentForm && paymentFormPlaceholder) paymentFormHome.insertBefore(paymentFormPlaceholder, paymentForm);
+  const closePayment = () => {
+    paymentRoot.classList.remove('is-open');
+    if (paymentForm && paymentFormPlaceholder?.parentNode) paymentFormPlaceholder.parentNode.insertBefore(paymentForm, paymentFormPlaceholder);
+  };
+  paymentRoot.querySelector('.ck-payment-close').addEventListener('click', closePayment);
+  paymentRoot.addEventListener('click', (event) => { if (event.target === paymentRoot) closePayment(); });
   upgradeRoot.querySelectorAll('[data-upgrade-plan]').forEach((button) => {
     button.addEventListener('click', () => {
+      const plan = button.dataset.upgradePlan;
       const planSelect = document.getElementById('ck-payment-plan');
-      if (planSelect) planSelect.value = button.dataset.upgradePlan;
+      if (planSelect) planSelect.value = plan;
+      const amount = plan === 'pro' ? '₹199' : '₹499';
+      paymentRoot.querySelector('#ck-payment-title').textContent = plan === 'pro' ? 'Continue with Pro · ₹199' : 'Continue with Premium · ₹499';
+      paymentRoot.querySelector('#ck-payment-summary').textContent = 'Pay ' + amount + ' using any UPI app, then enter your UPI transaction reference below.';
+      if (paymentForm) paymentRoot.querySelector('#ck-payment-form-slot').appendChild(paymentForm);
       closeUpgrade();
-      document.getElementById('pricing')?.scrollIntoView({behavior:'smooth',block:'start'});
+      paymentRoot.classList.add('is-open');
     });
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeUpgrade(); });
