@@ -1940,7 +1940,8 @@ async function initCreatorKitAuth() {
   if (paymentForm && paymentFormPlaceholder) paymentFormHome.insertBefore(paymentFormPlaceholder, paymentForm);
   const closePayment = () => {
     paymentRoot.classList.remove('is-open');
-    paymentRoot.style.display = 'none';
+    paymentRoot.style.setProperty('display', 'none', 'important');
+    paymentRoot.setAttribute('aria-hidden', 'true');
     if (paymentForm && paymentFormPlaceholder?.parentNode) paymentFormPlaceholder.parentNode.insertBefore(paymentForm, paymentFormPlaceholder);
   };
   paymentRoot.querySelector('.ck-payment-close').addEventListener('click', closePayment);
@@ -1955,7 +1956,12 @@ async function initCreatorKitAuth() {
     if (paymentForm) paymentRoot.querySelector('#ck-payment-form-slot').appendChild(paymentForm);
     closeUpgrade();
     paymentRoot.classList.add('is-open');
-    paymentRoot.style.display = 'grid';
+    paymentRoot.style.setProperty('display', 'grid', 'important');
+    paymentRoot.style.setProperty('visibility', 'visible', 'important');
+    paymentRoot.style.setProperty('opacity', '1', 'important');
+    paymentRoot.style.setProperty('z-index', '2147483647', 'important');
+    paymentRoot.setAttribute('aria-hidden', 'false');
+    paymentRoot.querySelector('.ck-payment-card')?.scrollTo(0, 0);
   };
   // Bind directly to each plan CTA so payment opens reliably on every click.
   upgradeRoot.querySelectorAll('[data-upgrade-plan]').forEach((button) => {
