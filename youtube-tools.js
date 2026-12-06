@@ -121,7 +121,7 @@
     document.body.append(popup);
     const close=()=>popup.classList.remove('is-open');
     popup.querySelectorAll('.ck-credit-popup-close,.ck-credit-popup-close-action').forEach(b=>b.addEventListener('click',close));
-    popup.querySelector('a[href="#pricing"]').addEventListener('click',close);
+    popup.querySelector('a[href="#pricing"]').addEventListener('click',(event)=>{event.preventDefault();close();document.getElementById('ck-top-upgrade')?.click();});
     popup.addEventListener('click',e=>{if(e.target===popup)close();});
     window.addEventListener('ck:credits-exhausted',()=>popup.classList.add('is-open'));
   }
