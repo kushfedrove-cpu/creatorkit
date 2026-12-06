@@ -2256,7 +2256,6 @@ async function initCreatorKitAuth() {
   }, true);
 
 
-  const paymentForm = document.getElementById('ck-payment-request');
   if (paymentForm) {
     paymentForm.addEventListener('submit', async (event) => {
       event.preventDefault();
