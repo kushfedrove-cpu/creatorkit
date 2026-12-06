@@ -1930,7 +1930,7 @@ async function initCreatorKitAuth() {
   accountRoot.id = 'ck-account-root';
   accountRoot.innerHTML = `
     <style>
-      .ck-account-wrap{position:relative;display:flex;align-items:center;margin-left:8px;gap:9px}\n      .ck-top-upgrade{padding:8px 13px;border:1px solid #ded8ff;border-radius:999px;background:#f5f1ff;color:#7044d5;font:700 12px inherit;cursor:pointer;white-space:nowrap}\n      .ck-top-upgrade:hover{background:#ebe3ff}\n      #ck-scroll-upgrade{position:fixed;right:22px;bottom:24px;z-index:99990;display:none;padding:12px 18px;border:0;border-radius:999px;background:#171717;color:#fff;font:700 13px inherit;box-shadow:0 8px 28px #0003;cursor:pointer}\n      #ck-scroll-upgrade.is-visible{display:block}
+      .ck-account-wrap{position:relative;display:flex;align-items:center;margin-left:8px;gap:9px}\n      .ck-top-upgrade{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #ded8ff;border-radius:999px;background:#f5f1ff;color:#7044d5;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap;visibility:visible;opacity:1}\n      .ck-top-upgrade:hover{background:#ebe3ff}\n      #ck-scroll-upgrade{position:fixed;right:22px;bottom:24px;z-index:999999;display:none;padding:12px 18px;border:0;border-radius:999px;background:#171717;color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;box-shadow:0 8px 28px #0003;cursor:pointer}\n      #ck-scroll-upgrade.is-visible{display:block}
       #ck-account-trigger{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #dfe4f0;border-radius:999px;background:#fff;color:#34415f;font:600 13px inherit;cursor:pointer}
       .ck-account-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf0ff;color:#586fda;font-weight:800}
       #ck-account-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:100010;width:245px;padding:9px;border:1px solid #e0e5f0;border-radius:15px;background:#fff;box-shadow:0 18px 50px rgba(38,51,91,.18);display:none}
@@ -2006,17 +2006,18 @@ async function initCreatorKitAuth() {
   `;
   if (navActions) navActions.appendChild(accountRoot);
   else document.body.appendChild(accountRoot);
+  const topUpgrade = accountRoot.querySelector('#ck-top-upgrade');
+  if (navActions && topUpgrade) navActions.insertBefore(topUpgrade, accountRoot);
   const scrollUpgrade = document.createElement('button');
   scrollUpgrade.type = 'button';
   scrollUpgrade.id = 'ck-scroll-upgrade';
   scrollUpgrade.textContent = '✦ Upgrade';
   document.body.appendChild(scrollUpgrade);
   const showUpgrade = () => openUpgrade('credits');
-  accountRoot.querySelector('#ck-top-upgrade').addEventListener('click', showUpgrade);
+  topUpgrade?.addEventListener('click', showUpgrade);
   scrollUpgrade.addEventListener('click', showUpgrade);
-  window.addEventListener('scroll', () => {
-    scrollUpgrade.classList.toggle('is-visible', !!currentSession && window.scrollY > 420);
-  }, { passive: true });
+  const updateScrollUpgrade = () => scrollUpgrade.classList.toggle('is-visible', !!currentSession && window.scrollY > 420);
+  window.addEventListener('scroll', updateScrollUpgrade, { passive: true });
   window.addEventListener('ck:credits-exhausted', () => {
     if (currentSession) openUpgrade('credits');
   });
@@ -2183,6 +2184,8 @@ async function initCreatorKitAuth() {
     document.body.classList.toggle('ck-auth-locked', !session);
     if (authActions) authActions.style.display = session ? 'none' : 'flex';
     accountRoot.querySelector('.ck-account-wrap').style.display = session ? 'flex' : 'none';
+    if (topUpgrade) topUpgrade.style.display = session ? 'inline-flex' : 'none';
+    updateScrollUpgrade();
     if (session) {
       closeAuth();
       accountRoot.querySelector('#ck-account-menu-email').textContent = session.user.email || 'Your account';
