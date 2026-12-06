@@ -1302,7 +1302,7 @@
         </div>
       </div>
 
-      <div class="footer-bottom">
+      <div class="footer-bottom footer-scroll-reveal" id="footerScrollReveal">
         <p>© <span id="currentYear">2026</span> CreatorKit. All rights reserved.</p>
         <p><a href="#privacy">Privacy Policy</a> · <a href="mailto:kushminecraft59@gmail.com">Contact Us</a> · <a href="mailto:kushminecraft59@gmail.com">kushminecraft59@gmail.com</a></p>
       </div>
@@ -1326,5 +1326,16 @@
   <script src="ai-studio.js" defer></script>
   <script src="creator-utilities.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (() => {
+    const footer = document.getElementById("footerScrollReveal");
+    if (!footer) return;
+    const updateFooterVisibility = () => {
+      footer.classList.toggle("is-visible", window.scrollY > 120);
+    };
+    window.addEventListener("scroll", updateFooterVisibility, { passive: true });
+    updateFooterVisibility();
+  })();
+</script>
 </body>
 </html>
