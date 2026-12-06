@@ -1,0 +1,25 @@
+
+/* Seven free YouTube workspace tools */
+.ck-credit-meter{margin:18px 12px;padding:13px;border:1px solid #dfe4f0;border-radius:13px;background:#fff;color:#34415f}
+.ck-credit-meter>div:first-child{display:flex;justify-content:space-between;font-size:12px}
+.ck-credit-meter small{display:block;margin-top:8px;color:#7b879e;font-size:10px;line-height:1.45}
+.ck-credit-track{height:6px;margin-top:9px;border-radius:9px;background:#edf0f7;overflow:hidden}
+.ck-credit-track span{display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#5478ef,#9270ef);transition:width .2s}
+.ck-credit-cost{margin-left:auto;font-size:10px;color:#7d88a0;white-space:nowrap}
+.ck-new-pane .ck-tool-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;margin-top:20px}
+.ck-new-form{display:grid;gap:13px;padding:20px}
+.ck-new-form label{display:grid;gap:6px;color:#46516a;font-size:12px;font-weight:650}
+.ck-new-form input,.ck-new-form textarea,.ck-new-form select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d7deeb;border-radius:9px;background:#fff;color:#172033;font:inherit;font-weight:400}
+.ck-new-form textarea{resize:vertical}
+.ck-new-form .form-footnote{font-size:10px;line-height:1.5}
+.ck-new-pane .output-panel{min-height:300px}
+.ck-new-pane .output-body{padding:18px;line-height:1.65;overflow-wrap:anywhere}
+.ck-new-pane .output-body h4{margin:12px 0 5px}
+.ck-new-pane .output-body li{margin:7px 0}
+.ck-copy{padding:7px 12px;font-size:11px}
+.ck-copy:disabled{opacity:.45;cursor:not-allowed}
+.ck-thumb-preview{display:grid;place-items:center;min-height:140px;padding:12px;border:1px dashed #cbd4e5;border-radius:10px;color:#8993a8;font-size:12px;text-align:center}
+.ck-thumb-preview img{display:block;width:100%;max-height:240px;object-fit:contain;border-radius:8px}
+.ck-result-note{font-size:12px;color:#596780;line-height:1.6}
+@media(max-width:900px){.ck-new-pane .ck-tool-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.ck-credit-meter{margin:12px 5px}.ck-new-form{padding:14px}}
