@@ -33,6 +33,71 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Your session is invalid. Please log in again." }, 401);
 
+
+    const elevenLabsKey = Deno.env.get("ELEVENLABS_API_KEY");
+    const contentType = req.headers.get("Content-Type") || "";
+    const isMultipart = contentType.includes("multipart/form-data");
+    let action = "";
+    let requestBody: Record<string, unknown> = {};
+    let audioFile: File | null = null;
+    if (isMultipart) {
+      const form = await req.formData();
+      action = String(form.get("action") || "");
+      const candidate = form.get("file");
+      if (candidate instanceof File) audioFile = candidate;
+      requestBody.language_code = String(form.get("language_code") || "");
+    } else {
+      requestBody = await req.json();
+      action = String(requestBody.action || "");
+    }
+    if (["voices", "tts", "transcribe"].includes(action)) {
+      if (!elevenLabsKey) return json({ error: "ElevenLabs key is missing from Supabase Secrets." }, 500);
+      if (action === "voices") {
+        const response = await fetch("https://api.elevenlabs.io/v2/voices?page_size=100", {
+          headers: { "xi-api-key": elevenLabsKey }
+        });
+        const result = await response.json();
+        if (!response.ok) return json({ error: result?.detail?.message || result?.detail || "Could not load ElevenLabs voices." }, 502);
+        return json({ voices: (result.voices || []).map((voice: any) => ({
+          voice_id: voice.voice_id, name: voice.name, category: voice.category,
+          preview_url: voice.preview_url || null
+        })) });
+      }
+      if (action === "tts") {
+        const voiceId = String(requestBody.voice_id || "").trim();
+        const text = String(requestBody.text || "").trim();
+        if (!voiceId || !text || text.length > 5000) return json({ error: "Choose a voice and enter text (up to 5,000 characters)." }, 400);
+        const response = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
+          method: "POST",
+          headers: { "xi-api-key": elevenLabsKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+          body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" })
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          return json({ error: detail.slice(0, 500) || "ElevenLabs voice generation failed." }, response.status === 429 ? 429 : 502);
+        }
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return json({ audio: btoa(binary), content_type: "audio/mpeg" });
+      }
+      if (action === "transcribe") {
+        if (!audioFile) return json({ error: "Please upload an audio file." }, 400);
+        if (audioFile.size > 25 * 1024 * 1024) return json({ error: "Audio file must be 25 MB or smaller." }, 400);
+        const form = new FormData();
+        form.append("file", audioFile, audioFile.name);
+        form.append("model_id", "scribe_v1");
+        if (requestBody.language_code) form.append("language_code", String(requestBody.language_code));
+        const response = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
+          method: "POST", headers: { "xi-api-key": elevenLabsKey }, body: form
+        });
+        const result = await response.json();
+        if (!response.ok) return json({ error: result?.detail?.message || result?.detail || "Speech transcription failed." }, 502);
+        return json({ text: result.text || "", language_code: result.language_code || null });
+      }
+      return json({ error: "Unknown voice action." }, 400);
+    }
+
     const body = await req.json();
     const task = String(body.task || "youtube-content");
     const topic = String(body.topic || "").trim().slice(0, 3000);
