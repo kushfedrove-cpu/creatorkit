@@ -2102,6 +2102,8 @@ async function initCreatorKitAuth() {
 
   function updateSession(session) {
     currentSession = session;
+    const heroCtaLabel = document.getElementById('ck-hero-cta-label');
+    if (heroCtaLabel) heroCtaLabel.textContent = session ? 'Start Creating' : 'Sign In & Start Creating';
     refreshPlanAccess().catch((error) => console.error('Could not load CreatorKit plan:', error));
     document.body.classList.toggle('ck-auth-locked', !session);
     if (authActions) authActions.style.display = session ? 'none' : 'flex';
