@@ -1734,6 +1734,13 @@ async function initCreatorKitAuth() {
       .ck-auth-card p{color:var(--text-muted,#aab4ca);text-align:center}
       .ck-auth-card input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:9px;border:1px solid var(--border,#39445d);background:var(--bg,#080b18);color:inherit}
       .ck-auth-card button{cursor:pointer}
+      .ck-oauth-options{display:grid;gap:9px;margin:20px 0 16px}
+      .ck-oauth-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--border,#dbe2ef);border-radius:10px;background:var(--surface-2,#fff);color:var(--text,#182033);font:600 14px inherit;transition:border-color .2s,transform .2s}
+      .ck-oauth-btn:hover{border-color:var(--accent,#7c72ff);transform:translateY(-1px)}
+      .ck-oauth-mark{display:inline-grid;place-items:center;width:22px;height:22px;font-size:13px;font-weight:800}
+      .ck-google-mark{color:#4285f4}.ck-github-mark{font-size:10px;color:inherit}.ck-apple-mark{font-size:18px;color:inherit}.ck-discord-mark{color:#5865f2}
+      .ck-auth-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--text-muted,#8a94a8);font-size:10px;font-weight:700;letter-spacing:.09em}
+      .ck-auth-divider:before,.ck-auth-divider:after{content:"";height:1px;flex:1;background:var(--border,#dbe2ef)}
       .ck-auth-card .ck-auth-submit{width:100%;margin-top:12px}
       .ck-auth-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:inherit;font-size:24px}
       .ck-auth-switch{display:block;width:100%;margin-top:12px;padding:10px;border:0;background:transparent;color:var(--accent,#8da2ff)}
@@ -1745,6 +1752,13 @@ async function initCreatorKitAuth() {
       <button type="button" class="ck-auth-close" id="ck-auth-close" aria-label="Close">×</button>
       <h2 id="ck-auth-heading">Welcome back</h2>
       <p id="ck-auth-subtitle">Log in to unlock CreatorKit tools.</p>
+      <div class="ck-oauth-options">
+        <button type="button" class="ck-oauth-btn" data-oauth-provider="google"><span class="ck-oauth-mark ck-google-mark">G</span>Continue with Google</button>
+        <button type="button" class="ck-oauth-btn" data-oauth-provider="github"><span class="ck-oauth-mark ck-github-mark">GH</span>Continue with GitHub</button>
+        <button type="button" class="ck-oauth-btn" data-oauth-provider="apple"><span class="ck-oauth-mark ck-apple-mark">●</span>Continue with Apple</button>
+        <button type="button" class="ck-oauth-btn" data-oauth-provider="discord"><span class="ck-oauth-mark ck-discord-mark">D</span>Continue with Discord</button>
+      </div>
+      <div class="ck-auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
       <form id="ck-auth-form">
         <input id="ck-auth-email" type="email" placeholder="Email address" autocomplete="email" required>
         <input id="ck-auth-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" autocomplete="current-password" required>
@@ -1778,6 +1792,17 @@ async function initCreatorKitAuth() {
   root.querySelector('#ck-auth-close').addEventListener('click', closeAuth);
   root.addEventListener('click', (event) => { if (event.target === root) closeAuth(); });
   root.querySelector('#ck-auth-switch').addEventListener('click', () => openAuth(!signup));
+  root.querySelectorAll('[data-oauth-provider]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const provider = button.dataset.oauthProvider;
+      message.textContent = 'Connecting to ' + provider[0].toUpperCase() + provider.slice(1) + '…';
+      const { error } = await client.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) message.textContent = error.message;
+    });
+  });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAuth(); });
 
   function updateSession(session) {
