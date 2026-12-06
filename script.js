@@ -1907,8 +1907,9 @@ async function initCreatorKitAuth() {
   document.body.appendChild(upgradeRoot);
   const closeUpgrade = () => upgradeRoot.classList.remove('is-open');
   const openUpgrade = (tool) => {
-    const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator'})[tool] || 'this tool';
-    upgradeRoot.querySelector('#ck-upgrade-description').textContent = label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator',credits:'Your daily free credits'})[tool] || 'this tool';
+    upgradeRoot.querySelector('#ck-upgrade-title').textContent = tool === 'credits' ? 'Daily limit reached' : 'Unlock this tool';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 50 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
     upgradeRoot.classList.add('is-open');
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
@@ -1929,7 +1930,7 @@ async function initCreatorKitAuth() {
   accountRoot.id = 'ck-account-root';
   accountRoot.innerHTML = `
     <style>
-      .ck-account-wrap{position:relative;display:flex;align-items:center;margin-left:8px}
+      .ck-account-wrap{position:relative;display:flex;align-items:center;margin-left:8px;gap:9px}\n      .ck-top-upgrade{padding:8px 13px;border:1px solid #ded8ff;border-radius:999px;background:#f5f1ff;color:#7044d5;font:700 12px inherit;cursor:pointer;white-space:nowrap}\n      .ck-top-upgrade:hover{background:#ebe3ff}\n      #ck-scroll-upgrade{position:fixed;right:22px;bottom:24px;z-index:99990;display:none;padding:12px 18px;border:0;border-radius:999px;background:#171717;color:#fff;font:700 13px inherit;box-shadow:0 8px 28px #0003;cursor:pointer}\n      #ck-scroll-upgrade.is-visible{display:block}
       #ck-account-trigger{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #dfe4f0;border-radius:999px;background:#fff;color:#34415f;font:600 13px inherit;cursor:pointer}
       .ck-account-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf0ff;color:#586fda;font-weight:800}
       #ck-account-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:100010;width:245px;padding:9px;border:1px solid #e0e5f0;border-radius:15px;background:#fff;box-shadow:0 18px 50px rgba(38,51,91,.18);display:none}
@@ -1957,9 +1958,10 @@ async function initCreatorKitAuth() {
       .ck-account-history-item strong{display:block;color:#34415f;margin-bottom:4px}
       .ck-account-muted{color:#8993a8;font-size:12px}
       #ck-account-message{min-height:18px;color:#586fda;font-size:12px}
-      @media(max-width:640px){.ck-account-wrap{margin-left:2px}.ck-account-trigger-label{display:none}#ck-account-trigger{padding:6px}.ck-account-dialog{padding:18px}}
+      @media(max-width:640px){.ck-account-wrap{margin-left:2px;gap:5px}.ck-account-trigger-label{display:none}#ck-account-trigger{padding:6px}.ck-top-upgrade{padding:7px 9px;font-size:11px}.ck-account-dialog{padding:18px}}
     </style>
     <div class="ck-account-wrap">
+      <button type="button" class="ck-top-upgrade" id="ck-top-upgrade">✦ Upgrade</button>
       <button type="button" id="ck-account-trigger" aria-expanded="false" aria-haspopup="true"><span class="ck-account-avatar" id="ck-account-avatar">U</span><span class="ck-account-trigger-label">Account</span><span aria-hidden="true">⌄</span></button>
       <div id="ck-account-menu" role="menu">
         <div class="ck-account-menu-head"><strong id="ck-account-menu-email">Your account</strong><small id="ck-account-menu-plan">Free plan</small></div>
@@ -2004,6 +2006,20 @@ async function initCreatorKitAuth() {
   `;
   if (navActions) navActions.appendChild(accountRoot);
   else document.body.appendChild(accountRoot);
+  const scrollUpgrade = document.createElement('button');
+  scrollUpgrade.type = 'button';
+  scrollUpgrade.id = 'ck-scroll-upgrade';
+  scrollUpgrade.textContent = '✦ Upgrade';
+  document.body.appendChild(scrollUpgrade);
+  const showUpgrade = () => openUpgrade('credits');
+  accountRoot.querySelector('#ck-top-upgrade').addEventListener('click', showUpgrade);
+  scrollUpgrade.addEventListener('click', showUpgrade);
+  window.addEventListener('scroll', () => {
+    scrollUpgrade.classList.toggle('is-visible', !!currentSession && window.scrollY > 420);
+  }, { passive: true });
+  window.addEventListener('ck:credits-exhausted', () => {
+    if (currentSession) openUpgrade('credits');
+  });
   const accountMenu = accountRoot.querySelector('#ck-account-menu');
   const accountTrigger = accountRoot.querySelector('#ck-account-trigger');
   const accountOverlay = accountRoot.querySelector('#ck-account-overlay');
