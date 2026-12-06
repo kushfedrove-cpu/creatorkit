@@ -1838,6 +1838,43 @@ async function initCreatorKitAuth() {
     openAuth(false);
   }, true);
 
+
+  const paymentForm = document.getElementById('ck-payment-request');
+  if (paymentForm) {
+    paymentForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const status = document.getElementById('ck-payment-message');
+      const reference = document.getElementById('ck-payment-ref').value.trim();
+      const plan = document.getElementById('ck-payment-plan').value;
+      if (!currentSession) {
+        openAuth(false);
+        status.textContent = 'Please log in first, then submit your payment reference.';
+        return;
+      }
+      if (!reference || reference.length < 6) {
+        status.textContent = 'Please enter a valid transaction reference.';
+        return;
+      }
+      const button = paymentForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Submitting…';
+      const { error } = await client.from('ck_payment_requests').insert({
+        user_id: currentSession.user.id,
+        email: currentSession.user.email,
+        plan,
+        amount: plan === 'pro' ? 199 : 499,
+        transaction_reference: reference
+      });
+      button.disabled = false;
+      if (error) {
+        status.textContent = error.code === '23505' ? 'This payment reference was already submitted.' : error.message;
+        return;
+      }
+      status.textContent = 'Request submitted! Your plan will activate after manual payment verification.';
+      paymentForm.reset();
+    });
+  }
+
   const { data, error } = await client.auth.getSession();
   if (error) console.error('Could not restore CreatorKit session:', error);
   updateSession(data?.session || null);
