@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     if (["voices", "tts", "transcribe"].includes(action)) {
       if (!elevenLabsKey) return json({ error: "ElevenLabs key is missing from Supabase Secrets." }, 500);
       if (action === "voices") {
-        const response = await fetch("https://api.elevenlabs.io/v2/voices?page_size=100", {
+        const response = await fetch("https://api.elevenlabs.io/v2/voices?page_size=100&voice_type=default", {
           headers: { "xi-api-key": elevenLabsKey }
         });
         const result = await response.json();
