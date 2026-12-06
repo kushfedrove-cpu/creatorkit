@@ -91,3 +91,27 @@
 .ck-home-tip p{margin-top:3px;color:#888;font-size:11px;line-height:1.5}
 @media(max-width:1000px){.ck-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-pane{padding:28px 24px 38px}}
 @media(max-width:760px){.studio-section{padding-top:0}.studio-shell{grid-template-columns:1fr;min-height:0}.studio-sidebar{position:relative;height:auto;min-height:0;padding:12px;border-right:0;border-bottom:1px solid #e9e9e7}.studio-sidebar-head{padding-bottom:12px}.studio-sidebar .tool-tabs{flex-direction:row;overflow-x:auto;gap:5px;padding-bottom:5px}.studio-sidebar .nav-section-label{display:none}.studio-sidebar .tool-tab{min-width:125px;grid-template-columns:25px minmax(0,1fr);min-height:42px}.studio-sidebar .tool-tab-text small{display:none}.studio-sidebar .ck-credit-meter{margin:10px 0 0}.studio-sidebar .sidebar-note{display:none}.studio-topbar{padding:0 16px}.studio-language{padding:12px 16px}.tool-pane{padding:24px 16px 32px}.ck-home-pane{padding:28px 16px}.ck-home-welcome{align-items:flex-start;flex-direction:column}.ck-home-credits{align-items:flex-start}.ck-home-grid{grid-template-columns:1fr}.ck-home-section-head{align-items:flex-start}.ck-home-card{min-height:70px}}
+
+
+/* Separate public landing page from the signed-in creator workspace */
+body.ck-auth-locked #studio { display:none !important; }
+body:not(.ck-auth-locked) .hero,
+body:not(.ck-auth-locked) #features,
+body:not(.ck-auth-locked) #how-it-works,
+body:not(.ck-auth-locked) #about,
+body:not(.ck-auth-locked) #privacy,
+body:not(.ck-auth-locked) #pricing,
+body:not(.ck-auth-locked) #faq,
+body:not(.ck-auth-locked) .cta-section,
+body:not(.ck-auth-locked) .site-footer { display:none !important; }
+body:not(.ck-auth-locked) .desktop-nav,
+body:not(.ck-auth-locked) .privacy-link { display:none !important; }
+body:not(.ck-auth-locked) .site-header { position:sticky; top:0; }
+body:not(.ck-auth-locked) #studio { display:block !important; padding-top:0; }
+body:not(.ck-auth-locked) #studio > .container { max-width:none; padding:0; }
+body:not(.ck-auth-locked) #studio > .container > .section-heading { display:none !important; }
+body:not(.ck-auth-locked) #studio .studio-shell { display:grid; grid-template-columns:252px minmax(0,1fr); width:100%; max-width:none; margin:0; }
+body:not(.ck-auth-locked) #studio .studio-main { min-width:0; }
+@media(max-width:760px) {
+  body:not(.ck-auth-locked) #studio .studio-shell { grid-template-columns:1fr; }
+}
