@@ -1735,7 +1735,7 @@ async function initCreatorKitAuth() {
       .ck-auth-card input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:9px;border:1px solid var(--border,#39445d);background:var(--bg,#080b18);color:inherit}
       .ck-auth-card button{cursor:pointer}
       .ck-oauth-options{display:grid;gap:9px;margin:20px 0 16px}
-      .ck-oauth-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--border,#dbe2ef);border-radius:10px;background:var(--surface-2,#fff);color:var(--text,#182033);font:600 14px inherit;transition:border-color .2s,transform .2s}
+      .ck-oauth-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--border,#dbe2ef);border-radius:10px;background:var(--surface-2,#fff);color:var(--text,#182033);font-family:inherit;font-size:14px;font-weight:600;transition:border-color .2s,transform .2s}
       .ck-oauth-btn:hover{border-color:var(--accent,#7c72ff);transform:translateY(-1px)}
       .ck-oauth-mark{display:inline-grid;place-items:center;width:22px;height:22px;font-size:13px;font-weight:800}
       .ck-google-mark{color:#4285f4}.ck-github-mark{font-size:10px;color:inherit}.ck-apple-mark{font-size:18px;color:inherit}.ck-discord-mark{color:#5865f2}
