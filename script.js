@@ -1910,7 +1910,7 @@ async function initCreatorKitAuth() {
   const openUpgrade = (tool) => {
     const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator',credits:'Your daily free credits'})[tool] || 'this tool';
     upgradeRoot.querySelector('#ck-upgrade-title').textContent = tool === 'credits' ? 'Daily limit reached' : 'Unlock this tool';
-    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 50 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 200 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
     upgradeRoot.classList.add('is-open');
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
@@ -2022,6 +2022,7 @@ async function initCreatorKitAuth() {
   if (topUpgrade) { topUpgrade.style.display = 'inline-flex'; topUpgrade.setAttribute('aria-label', 'View CreatorKit plans and daily credits'); }
   scrollUpgrade.setAttribute('aria-label', 'Upgrade your CreatorKit plan');
   topUpgrade?.addEventListener('click', showUpgrade);
+  document.addEventListener('click', (event) => { if (event.target.closest('#ck-top-upgrade')) { event.preventDefault(); showUpgrade(); } });
   scrollUpgrade.addEventListener('click', showUpgrade);
   const updateScrollUpgrade = () => scrollUpgrade.classList.toggle('is-visible', !!currentSession && window.scrollY > 420);
   window.addEventListener('scroll', updateScrollUpgrade, { passive: true });
