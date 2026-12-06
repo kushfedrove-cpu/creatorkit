@@ -1720,6 +1720,8 @@ async function initCreatorKitAuth() {
     navActions.insertBefore(authActions, navActions.firstChild);
   }
 
+  const authActions = navActions ? navActions.querySelector('.ck-nav-auth') : null;
+
   const root = document.createElement('div');
   root.id = 'ck-auth-root';
   root.innerHTML = `
@@ -1782,6 +1784,7 @@ async function initCreatorKitAuth() {
     currentSession = session;
     document.body.classList.toggle('ck-auth-locked', !session);
     const oldLogout = document.getElementById('ck-logout');
+    if (authActions) authActions.style.display = session ? 'none' : 'flex';
     if (session) {
       closeAuth();
       if (!oldLogout && navActions) {
