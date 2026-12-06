@@ -13,7 +13,7 @@
   const $ = (s, r=document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-  const key = () => 'ck.youtube.credits.v3.' + today();
+  const key = () => 'ck.youtube.credits.v4.' + today();
   const savedCredits = localStorage.getItem(key());
   let credits = savedCredits === null ? DAILY_CREDITS : Number(savedCredits);
   if (!Number.isFinite(credits) || credits < 0 || credits > DAILY_CREDITS) credits = DAILY_CREDITS;
