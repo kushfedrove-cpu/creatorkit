@@ -129,3 +129,14 @@ body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
  body:not(.ck-auth-locked) .site-footer .footer-bottom { align-items:flex-start; flex-direction:column; }
  body:not(.ck-auth-locked) #privacy { padding:28px 16px; }
 }
+
+
+/* Consistent readable typography for the YouTube Growth workspace */
+.ck-new-pane,.ck-home-pane,.ck-credit-meter{font-family:var(--font-sans,inherit);font-size:14px;line-height:1.55}
+.ck-new-pane p,.ck-home-pane p,.ck-new-pane small,.ck-home-pane small,.ck-credit-meter small{font-size:13px;line-height:1.55}
+.ck-new-pane label{font-size:13px;font-weight:600;line-height:1.45}
+.ck-new-pane input,.ck-new-pane textarea,.ck-new-pane select{font:inherit;font-size:14px;line-height:1.45}
+.ck-new-pane button,.ck-home-pane button{font-family:inherit;font-size:14px;line-height:1.35}
+.ck-home-card strong,.ck-new-pane h2,.ck-new-pane h3,.ck-home-pane h2,.ck-home-pane h3{line-height:1.25}
+.ck-credit-cost{font-size:11px!important;font-weight:600;white-space:nowrap}
+@media(max-width:640px){.ck-new-pane,.ck-home-pane{font-size:14px}.ck-new-pane p,.ck-home-pane p{font-size:13px}}
