@@ -90,7 +90,7 @@
     if(id==="comment-helper") body='<label>Viewer comment<textarea id="ckCommentText" rows="5" placeholder="Paste a viewer comment..."></textarea></label><label>Reply style<select id="ckCommentStyle"><option>Friendly</option><option>Thankful</option><option>Professional</option><option>Funny</option></select></label><button class="btn btn-primary" id="ckDraftReply" type="button">Create reply draft</button><div class="ck-util-output" id="ckReplyOutput">Your reply draft will appear here. Edit it before posting.</div><p class="ck-util-status">Draft helper only — it does not post comments to YouTube.</p>';
     if(id==="video-file-checker") body='<label>Select a video file <input id="ckVideoFile" type="file" accept="video/*"></label><div class="ck-util-output" id="ckVideoInfo">Choose a video to inspect its file details.</div><p class="ck-util-status">Checks local file metadata only; it does not upload or play the video.</p>';
     if(id==="upload-planner") body='<form id="ckPlanForm"><label>Video / idea title <input id="ckPlanTitle" required placeholder="Next Minecraft episode"></label><div class="ck-util-two"><label>Upload date <input id="ckPlanDate" type="date" required></label><label>Format <select id="ckPlanFormat"><option>Long video</option><option>Short</option><option>Live stream</option></select></label></div><label>Notes <textarea id="ckPlanNotes" rows="3" placeholder="Script, thumbnail, collaboration..."></textarea></label><button class="btn btn-primary" type="submit">Save upload plan</button></form><div class="ck-util-output" id="ckPlanList">No uploads planned yet.</div>';
-    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'.</p></div><span class="tool-head-badge">Creator utility</span></div><div class="ck-util-card">'+body+'</div>';
+    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'. Each use costs 2 credits.</p></div><span class="tool-head-badge">2 credits / use</span></div><div class="ck-util-card">'+body+'</div>';
   }
 
   function select(id) {
@@ -150,9 +150,9 @@
     $("#ckThumbFile")?.addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(window.CKCredits&&!window.CKCredits.consume(2)){e.target.value="";return;}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{$("#ckThumbStage").innerHTML='<div class="ck-thumb-preview-wrap"><img src="'+url+'" alt="Thumbnail preview"></div><div class="ck-thumb-phone"><img src="'+url+'" alt="Thumbnail phone preview"></div>';$("#ckThumbInfo").textContent=f.name+" · "+img.naturalWidth+" × "+img.naturalHeight+" px · "+(Math.abs(img.naturalWidth/img.naturalHeight-16/9)<.02?"16:9 ratio":"Check the 16:9 ratio");};img.src=url;});
   }
   function wireChecklist(){
-    const boxes=[...document.querySelectorAll("#ckUploadChecks input")], count=$("#ckCheckCount");
+    const boxes=[...document.querySelectorAll("#ckUploadChecks input")], count=$("#ckCheckCount");let charged=false;
     const update=()=>{const n=boxes.filter(x=>x.checked).length;count.textContent=n+" of "+boxes.length+" completed";};
-    boxes.forEach(x=>x.addEventListener("change",update));
+    boxes.forEach(x=>x.addEventListener("change",()=>{if(x.checked&&!charged&&window.CKCredits&&!window.CKCredits.consume(2)){x.checked=false;return;}if(x.checked)charged=true;update();}));
     $("#ckResetChecks")?.addEventListener("click",()=>{boxes.forEach(x=>x.checked=false);update();});
   }
   function wireComments(){
