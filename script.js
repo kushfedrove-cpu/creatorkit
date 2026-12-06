@@ -1710,6 +1710,7 @@ async function initCreatorKitAuth() {
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let currentSession = null;
   let currentPlan = 'free';
+  let currentSubscriptionExpires = null;
   let isCreatorKitAdmin = false;
   let signup = false;
   let pendingToolAction = false;
@@ -1864,6 +1865,144 @@ async function initCreatorKitAuth() {
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeUpgrade(); });
 
+
+  // Signed-in account menu and self-service panel.
+  const accountRoot = document.createElement('div');
+  accountRoot.id = 'ck-account-root';
+  accountRoot.innerHTML = `
+    <style>
+      .ck-account-wrap{position:relative;display:flex;align-items:center;margin-left:8px}
+      #ck-account-trigger{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #dfe4f0;border-radius:999px;background:#fff;color:#34415f;font:600 13px inherit;cursor:pointer}
+      .ck-account-avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf0ff;color:#586fda;font-weight:800}
+      #ck-account-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:100010;width:245px;padding:9px;border:1px solid #e0e5f0;border-radius:15px;background:#fff;box-shadow:0 18px 50px rgba(38,51,91,.18);display:none}
+      #ck-account-menu.is-open{display:block}
+      .ck-account-menu-head{padding:10px 11px 12px;border-bottom:1px solid #edf0f5;margin-bottom:6px;overflow:hidden}
+      .ck-account-menu-head strong,.ck-account-menu-head small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .ck-account-menu-head small{margin-top:4px;color:#8993a8;font-size:11px}
+      #ck-account-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:#46516a;text-align:left;font:600 13px inherit;cursor:pointer}
+      #ck-account-menu button:hover{background:#f2f4fc;color:#465dc8}
+      #ck-account-menu button.ck-account-logout{color:#c94e68}
+      #ck-account-root .ck-account-overlay{position:fixed;inset:0;z-index:100020;display:none;place-items:center;padding:18px;background:rgba(31,41,69,.38);backdrop-filter:blur(7px)}
+      #ck-account-root .ck-account-overlay.is-open{display:grid}
+      .ck-account-dialog{width:min(100%,540px);max-height:min(88vh,760px);overflow:auto;padding:25px;border:1px solid #e0e5f0;border-radius:20px;background:#fff;color:#172033;box-shadow:0 24px 80px rgba(30,42,76,.22)}
+      .ck-account-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+      .ck-account-dialog-head h2{margin:0;font-size:22px}
+      .ck-account-close{width:34px;height:34px;border:0;border-radius:50%;background:#f1f3fa;color:#46516a;font-size:22px;cursor:pointer}
+      .ck-account-section{padding:15px;margin:12px 0;border:1px solid #e8ebf3;border-radius:13px;background:#fbfcff}
+      .ck-account-section h3{margin:0 0 10px;font-size:14px}
+      .ck-account-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;color:#68748d;font-size:13px}
+      .ck-account-row strong{color:#273451;text-align:right;overflow-wrap:anywhere}
+      .ck-account-field{display:block;margin:10px 0;color:#53617d;font-size:12px;font-weight:700}
+      .ck-account-field input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid #dfe4f0;border-radius:9px;background:#fff;color:#172033;font:14px inherit}
+      .ck-account-history{display:grid;gap:8px}
+      .ck-account-history-item{padding:10px;border:1px solid #edf0f5;border-radius:9px;background:#fff;font-size:12px}
+      .ck-account-history-item strong{display:block;color:#34415f;margin-bottom:4px}
+      .ck-account-muted{color:#8993a8;font-size:12px}
+      #ck-account-message{min-height:18px;color:#586fda;font-size:12px}
+      @media(max-width:640px){.ck-account-wrap{margin-left:2px}.ck-account-trigger-label{display:none}#ck-account-trigger{padding:6px}.ck-account-dialog{padding:18px}}
+    </style>
+    <div class="ck-account-wrap">
+      <button type="button" id="ck-account-trigger" aria-expanded="false" aria-haspopup="true"><span class="ck-account-avatar" id="ck-account-avatar">U</span><span class="ck-account-trigger-label">Account</span><span aria-hidden="true">⌄</span></button>
+      <div id="ck-account-menu" role="menu">
+        <div class="ck-account-menu-head"><strong id="ck-account-menu-email">Your account</strong><small id="ck-account-menu-plan">Free plan</small></div>
+        <button type="button" data-account-view="status">◉ Account Status</button>
+        <button type="button" data-account-view="plan">♛ My Plan</button>
+        <button type="button" data-account-view="settings">⚙ Settings</button>
+        <button type="button" data-account-view="history">▤ Payment History</button>
+        <button type="button" class="ck-account-logout" id="ck-account-logout">↪ Log Out</button>
+      </div>
+    </div>
+    <div class="ck-account-overlay" id="ck-account-overlay">
+      <section class="ck-account-dialog" role="dialog" aria-modal="true" aria-labelledby="ck-account-title">
+        <div class="ck-account-dialog-head"><h2 id="ck-account-title">Your Account</h2><button type="button" class="ck-account-close" aria-label="Close">×</button></div>
+        <div class="ck-account-section" data-account-panel="status">
+          <h3>Account Status</h3>
+          <div class="ck-account-row"><span>Sign-in</span><strong id="ck-account-state">Active</strong></div>
+          <div class="ck-account-row"><span>Email</span><strong id="ck-account-email">—</strong></div>
+        </div>
+        <div class="ck-account-section" data-account-panel="plan">
+          <h3>My Plan</h3>
+          <div class="ck-account-row"><span>Current plan</span><strong id="ck-account-plan">Free</strong></div>
+          <div class="ck-account-row"><span>Access expires</span><strong id="ck-account-expiry">No expiry</strong></div>
+          <p class="ck-account-muted">Paid plans are activated after manual payment verification.</p>
+          <a class="btn btn-primary btn-sm" href="#pricing" id="ck-account-upgrade">View plans</a>
+        </div>
+        <div class="ck-account-section" data-account-panel="settings">
+          <h3>Account Settings</h3>
+          <label class="ck-account-field">Email address<input id="ck-account-email-setting" type="email" readonly></label>
+          <form id="ck-account-password-form">
+            <label class="ck-account-field">New password<input id="ck-account-new-password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required></label>
+            <label class="ck-account-field">Confirm new password<input id="ck-account-confirm-password" type="password" minlength="6" autocomplete="new-password" placeholder="Enter it again" required></label>
+            <button class="btn btn-primary btn-sm" type="submit" id="ck-account-password-submit">Update Password</button>
+          </form>
+          <p id="ck-account-message" aria-live="polite"></p>
+        </div>
+        <div class="ck-account-section" data-account-panel="history">
+          <h3>Payment History</h3>
+          <div class="ck-account-history" id="ck-account-history"><p class="ck-account-muted">Select Payment History to load your requests.</p></div>
+        </div>
+      </section>
+    </div>
+  `;
+  document.body.appendChild(accountRoot);
+  const accountMenu = accountRoot.querySelector('#ck-account-menu');
+  const accountTrigger = accountRoot.querySelector('#ck-account-trigger');
+  const accountOverlay = accountRoot.querySelector('#ck-account-overlay');
+  const closeAccountPanel = () => accountOverlay.classList.remove('is-open');
+  const openAccountPanel = async (view) => {
+    accountMenu.classList.remove('is-open');
+    accountTrigger.setAttribute('aria-expanded', 'false');
+    accountRoot.querySelectorAll('[data-account-panel]').forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== view; });
+    accountRoot.querySelector('#ck-account-title').textContent = ({status:'Account Status',plan:'My Plan',settings:'Account Settings',history:'Payment History'})[view] || 'Your Account';
+    accountOverlay.classList.add('is-open');
+    accountRoot.querySelector('#ck-account-email').textContent = currentSession?.user?.email || '—';
+    accountRoot.querySelector('#ck-account-email-setting').value = currentSession?.user?.email || '';
+    accountRoot.querySelector('#ck-account-plan').textContent = isCreatorKitAdmin ? 'Admin' : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1);
+    accountRoot.querySelector('#ck-account-expiry').textContent = currentSubscriptionExpires ? new Date(currentSubscriptionExpires).toLocaleDateString() : (isCreatorKitAdmin ? 'Admin access' : 'No expiry');
+    if (view === 'history') {
+      const history = accountRoot.querySelector('#ck-account-history');
+      history.textContent = 'Loading payment history…';
+      const { data, error } = await client.from('ck_payment_requests').select('plan,amount,status,created_at,transaction_reference').eq('user_id', currentSession.user.id).order('created_at', {ascending:false}).limit(20);
+      history.replaceChildren();
+      if (error) {
+        const p=document.createElement('p'); p.className='ck-account-muted'; p.textContent='Could not load payment history right now.'; history.appendChild(p);
+      } else if (!data?.length) {
+        const p=document.createElement('p'); p.className='ck-account-muted'; p.textContent='No payment requests yet.'; history.appendChild(p);
+      } else {
+        data.forEach((item) => {
+          const row=document.createElement('div'); row.className='ck-account-history-item';
+          const title=document.createElement('strong'); title.textContent=(item.plan || 'Plan').toUpperCase()+' · ₹'+item.amount+' · '+(item.status || 'pending').toUpperCase();
+          const detail=document.createElement('span'); detail.textContent=new Date(item.created_at).toLocaleString()+' · Ref: '+item.transaction_reference;
+          row.append(title,detail); history.appendChild(row);
+        });
+      }
+    }
+  };
+  accountRoot.querySelector('#ck-account-logout').addEventListener('click', async () => { accountMenu.classList.remove('is-open'); await client.auth.signOut(); });
+  accountTrigger.addEventListener('click', () => {
+    const open = accountMenu.classList.toggle('is-open');
+    accountTrigger.setAttribute('aria-expanded', String(open));
+  });
+  accountRoot.querySelectorAll('[data-account-view]').forEach((button) => button.addEventListener('click', () => openAccountPanel(button.dataset.accountView)));
+  accountRoot.querySelector('.ck-account-close').addEventListener('click', closeAccountPanel);
+  accountOverlay.addEventListener('click', (event) => { if (event.target === accountOverlay) closeAccountPanel(); });
+  accountRoot.querySelector('#ck-account-upgrade').addEventListener('click', closeAccountPanel);
+  document.addEventListener('click', (event) => { if (!accountRoot.contains(event.target)) { accountMenu.classList.remove('is-open'); accountTrigger.setAttribute('aria-expanded','false'); } });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { accountMenu.classList.remove('is-open'); closeAccountPanel(); } });
+  accountRoot.querySelector('#ck-account-password-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = accountRoot.querySelector('#ck-account-new-password').value;
+    const confirm = accountRoot.querySelector('#ck-account-confirm-password').value;
+    const status = accountRoot.querySelector('#ck-account-message');
+    const button = accountRoot.querySelector('#ck-account-password-submit');
+    if (password.length < 6 || password !== confirm) { status.textContent = password !== confirm ? 'Passwords do not match.' : 'Password must be at least 6 characters.'; return; }
+    button.disabled = true; status.textContent = 'Updating password…';
+    const { error } = await client.auth.updateUser({ password });
+    button.disabled = false;
+    status.textContent = error ? error.message : 'Password updated successfully.';
+    if (!error) event.target.reset();
+  });
+
   const message = root.querySelector('#ck-auth-message');
   const form = root.querySelector('#ck-auth-form');
   const submit = root.querySelector('#ck-auth-submit');
@@ -1901,6 +2040,7 @@ async function initCreatorKitAuth() {
 
   async function refreshPlanAccess() {
     currentPlan = 'free';
+    currentSubscriptionExpires = null;
     isCreatorKitAdmin = false;
     if (currentSession) {
       const [{ data: adminRow }, { data: subscription }] = await Promise.all([
@@ -1908,7 +2048,7 @@ async function initCreatorKitAuth() {
         client.from('ck_subscriptions').select('plan,active_until').eq('user_id', currentSession.user.id).gt('active_until', new Date().toISOString()).maybeSingle()
       ]);
       isCreatorKitAdmin = !!adminRow;
-      if (subscription) currentPlan = subscription.plan;
+      if (subscription) { currentPlan = subscription.plan; currentSubscriptionExpires = subscription.active_until; }
     }
     const proTools = new Set(['titles', 'description', 'hashtags', 'tags', 'thumbnails', 'planner']);
     document.querySelectorAll('.tool-tab[data-tool]').forEach((tab) => {
@@ -1925,6 +2065,7 @@ async function initCreatorKitAuth() {
       }
     });
     document.body.dataset.ckPlan = isCreatorKitAdmin ? 'admin' : currentPlan;
+    accountRoot.querySelector('#ck-account-menu-plan').textContent = (isCreatorKitAdmin ? 'Admin' : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)) + ' plan';
   }
 
   function canUseTool(tool) {
@@ -1963,20 +2104,16 @@ async function initCreatorKitAuth() {
     currentSession = session;
     refreshPlanAccess().catch((error) => console.error('Could not load CreatorKit plan:', error));
     document.body.classList.toggle('ck-auth-locked', !session);
-    const oldLogout = document.getElementById('ck-logout');
     if (authActions) authActions.style.display = session ? 'none' : 'flex';
+    accountRoot.querySelector('.ck-account-wrap').style.display = session ? 'flex' : 'none';
     if (session) {
       closeAuth();
-      if (!oldLogout && navActions) {
-        const logout = document.createElement('button');
-        logout.type = 'button';
-        logout.id = 'ck-logout';
-        logout.className = 'btn btn-ghost btn-sm';
-        logout.textContent = 'Log out';
-        logout.addEventListener('click', async () => { await client.auth.signOut(); });
-        navActions.appendChild(logout);
-      }
-    } else if (oldLogout) oldLogout.remove();
+      accountRoot.querySelector('#ck-account-menu-email').textContent = session.user.email || 'Your account';
+      accountRoot.querySelector('#ck-account-avatar').textContent = (session.user.email || 'U').charAt(0).toUpperCase();
+    } else {
+      accountMenu.classList.remove('is-open');
+      closeAccountPanel();
+    }
   }
 
   // Keep the homepage public; require an account only when opening or using the studio.
