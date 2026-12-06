@@ -19,7 +19,7 @@
     tab.setAttribute("aria-controls", "panel-ai-studio");
     tab.tabIndex = -1;
     tab.innerHTML = '<span class="tool-tab-icon ck-ai-tab-mark">✦</span><span class="tool-tab-text"><strong>AI Studio</strong><small>Real AI content creator</small></span>';
-    nav.append(tab);
+    nav.prepend(tab);
 
     const panel = document.createElement("section");
     panel.className = "tool-pane ck-ai-pane";
