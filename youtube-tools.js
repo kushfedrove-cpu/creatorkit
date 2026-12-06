@@ -69,9 +69,6 @@
     const meter=document.createElement('div');
     meter.className='ck-credit-meter'; meter.id='ckCreditMeter';
     meter.innerHTML='<div><strong>Daily credits</strong><span id="ckCreditsValue"></span></div><div class="ck-credit-track"><span id="ckCreditBar"></span></div><small>200 credits per day · 2 credits per run · resets daily</small>';
-    const accountWrap=$('#ck-account-root .ck-account-wrap');
-    if(accountWrap) accountWrap.appendChild(meter);
-    else { const nav=$('.nav-actions'); if(nav) nav.appendChild(meter); }
     updateMeter();
     installCreditPopup();
     TOOLS.forEach(([id])=>wire(id));
@@ -100,7 +97,7 @@
     if(v) v.textContent=credits+' / '+DAILY_CREDITS;
     if(b) b.style.width=(credits/DAILY_CREDITS*100)+'%';
     const home=$('#ckHomeCredits'); if(home) home.textContent=credits;
-    const top=$('#ck-top-credits'); if(top) top.textContent=credits+' credits';
+    const top=$('#ck-top-credits'); if(top) top.textContent='Daily credits '+credits;
   }
   function spend(cost=2) {
     if(credits<cost){window.dispatchEvent(new CustomEvent('ck:credits-exhausted'));return false;}
