@@ -1262,6 +1262,17 @@
           <p style="margin-bottom:12px"><strong>UPI ID:</strong> <code>kush1881@fam</code></p>
           <button class="btn btn-secondary" type="button" data-copy-text="kush1881@fam">Copy UPI ID</button>
           <p style="font-size:12px;color:var(--text-muted);margin-top:16px">Keep your UPI transaction reference. Plan access is not activated automatically; payment and eligibility must be verified before access is granted.</p>
+          <form id="ck-payment-request" style="max-width:480px;margin:22px auto 0;text-align:left">
+            <h4 style="margin:0 0 10px">Already paid? Submit payment details</h4>
+            <label for="ck-payment-plan">Plan</label>
+            <select id="ck-payment-plan" required style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text)">
+              <option value="pro">Pro · ₹199 / 30 days</option><option value="premium">Premium · ₹499 / 30 days</option>
+            </select>
+            <label for="ck-payment-ref">UPI transaction reference / UTR</label>
+            <input id="ck-payment-ref" required maxlength="100" placeholder="Enter your UPI transaction reference" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text)">
+            <button class="btn btn-primary btn-block" type="submit">Submit for manual review</button>
+            <p id="ck-payment-message" role="status" style="font-size:13px;margin-top:10px"></p>
+          </form>
         </div>
       </div>
     </section>
