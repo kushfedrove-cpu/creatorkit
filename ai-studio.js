@@ -176,6 +176,7 @@
       const text = $("#ckVoiceText").value.trim();
       if (text.length < 1) { voiceStatus.textContent = "Pehle text likho."; return; }
       if (!voiceSelect.value) { voiceStatus.textContent = "Pehle voice load karke select karo."; return; }
+      if (window.CKCredits && !window.CKCredits.consume(2)) return;
       const button = $("#ckVoiceGenerate"); button.disabled = true; button.textContent = "Generating voice…";
       voiceStatus.textContent = "ElevenLabs is generating your audio…";
       try {
@@ -197,6 +198,7 @@
     transcribeButton.addEventListener("click", async () => {
       const file = $("#ckTranscribeFile").files[0];
       if (!file) { transcribeStatus.textContent = "Pehle audio file choose karo."; return; }
+      if (window.CKCredits && !window.CKCredits.consume(2)) return;
       transcribeButton.disabled = true; transcribeButton.textContent = "Transcribing…";
       transcribeStatus.textContent = "Uploading audio securely to ElevenLabs…";
       try {
@@ -223,6 +225,7 @@
       const topic = $("#ckAiTopic").value.trim();
       if (topic.length < 3) { status.textContent = "Pehle apna video topic likho."; return; }
       if (!window.supabase) { status.textContent = "Connection library load nahi hui. Page refresh karo."; return; }
+      if (window.CKCredits && !window.CKCredits.consume(2)) return;
       button.disabled = true;
       button.querySelector(".btn-label").textContent = "Generating...";
       status.textContent = "AI is creating your content...";
