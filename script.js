@@ -1709,6 +1709,8 @@ async function initCreatorKitAuth() {
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let currentSession = null;
+  let currentPlan = 'free';
+  let isCreatorKitAdmin = false;
   let signup = false;
   let pendingToolAction = false;
 
@@ -1746,6 +1748,8 @@ async function initCreatorKitAuth() {
       .ck-auth-switch{display:block;width:100%;margin-top:12px;padding:10px;border:0;background:transparent;color:var(--accent,#8da2ff)}
       #ck-auth-message{min-height:20px;font-size:13px}
       body.ck-auth-locked #studio{position:relative}
+      .tool-tab[data-ck-locked="true"]{opacity:.62;position:relative}
+      .tool-tab .ck-plan-lock{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 6px;border-radius:20px;background:rgba(125,110,255,.13);color:#9b8cff;font-size:10px;font-weight:800;letter-spacing:.03em}
       @media(max-width:640px){.ck-nav-auth{gap:5px;margin-right:4px}.ck-nav-auth .btn{padding:8px 10px;font-size:12px}}
     </style>
     <div class="ck-auth-card" role="dialog" aria-modal="true" aria-labelledby="ck-auth-heading">
@@ -1805,8 +1809,69 @@ async function initCreatorKitAuth() {
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAuth(); });
 
+  async function refreshPlanAccess() {
+    currentPlan = 'free';
+    isCreatorKitAdmin = false;
+    if (currentSession) {
+      const [{ data: adminRow }, { data: subscription }] = await Promise.all([
+        client.from('ck_admins').select('user_id').eq('user_id', currentSession.user.id).maybeSingle(),
+        client.from('ck_subscriptions').select('plan,active_until').eq('user_id', currentSession.user.id).gt('active_until', new Date().toISOString()).maybeSingle()
+      ]);
+      isCreatorKitAdmin = !!adminRow;
+      if (subscription) currentPlan = subscription.plan;
+    }
+    const proTools = new Set(['titles', 'description', 'hashtags', 'tags', 'thumbnails', 'planner']);
+    document.querySelectorAll('.tool-tab[data-tool]').forEach((tab) => {
+      const tool = tab.dataset.tool;
+      const locked = !isCreatorKitAdmin && currentPlan === 'free' && ['tags', 'thumbnails'].includes(tool);
+      tab.dataset.ckLocked = locked ? 'true' : 'false';
+      const oldBadge = tab.querySelector('.ck-plan-lock');
+      if (oldBadge) oldBadge.remove();
+      if (locked) {
+        const badge = document.createElement('span');
+        badge.className = 'ck-plan-lock';
+        badge.textContent = '🔒 PRO';
+        tab.appendChild(badge);
+      }
+    });
+    document.body.dataset.ckPlan = isCreatorKitAdmin ? 'admin' : currentPlan;
+  }
+
+  function canUseTool(tool) {
+    if (!currentSession) return false;
+    if (isCreatorKitAdmin || currentPlan !== 'free') return true;
+    return !['tags', 'thumbnails'].includes(tool);
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!currentSession) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const tab = target.closest('.tool-tab[data-tool]');
+    const openLink = target.closest('[data-open-tool]');
+    const tool = tab?.dataset.tool || openLink?.dataset.openTool;
+    if (tool && !canUseTool(tool)) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      alert('This tool is available on the Pro plan. Upgrade to Pro (₹199/month) to unlock it.');
+    }
+  }, true);
+
+  ['tagsForm', 'thumbnailsForm'].forEach((formId) => {
+    const tool = formId === 'tagsForm' ? 'tags' : 'thumbnails';
+    document.getElementById(formId)?.addEventListener('submit', (event) => {
+      if (!canUseTool(tool)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        alert('This tool is available on the Pro plan. Upgrade to Pro (₹199/month) to unlock it.');
+      }
+    }, true);
+  });
+
   function updateSession(session) {
     currentSession = session;
+    refreshPlanAccess().catch((error) => console.error('Could not load CreatorKit plan:', error));
     document.body.classList.toggle('ck-auth-locked', !session);
     const oldLogout = document.getElementById('ck-logout');
     if (authActions) authActions.style.display = session ? 'none' : 'flex';
