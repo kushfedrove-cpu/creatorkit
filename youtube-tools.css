@@ -210,3 +210,21 @@ body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
 .ck-plan-row p{margin-top:5px;color:#777;font-size:13px}
 .ck-plan-row button{width:30px;height:30px;border:1px solid #e5e5e1;border-radius:8px;background:#fff;color:#555;font-size:18px;cursor:pointer}
 @media(max-width:760px){.ck-util-pane{padding:24px 16px 32px}.ck-util-card{padding:16px}.ck-util-two{grid-template-columns:1fr}}
+
+/* ElevenLabs Voice Studio */
+.ck-voice-studio{margin-top:34px;padding-top:28px;border-top:1px solid #ededeb}
+.ck-voice-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.ck-voice-heading h3{font-size:21px;letter-spacing:-.035em;color:#171717}
+.ck-voice-heading p{margin-top:6px;color:#858580;font-size:13px;line-height:1.6}
+.ck-voice-powered{padding:7px 10px;border:1px solid #e8e8e5;border-radius:20px;color:#777;font-size:11px;white-space:nowrap}
+.ck-voice-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ck-voice-card{display:grid;align-content:start;gap:13px;padding:20px;border:1px solid #e9e9e6;border-radius:13px;background:#fff}
+.ck-voice-card h4{font-size:15px;color:#222}
+.ck-voice-card label{display:grid;gap:7px;color:#444;font-size:13px;font-weight:650}
+.ck-voice-card input:not([type=file]),.ck-voice-card textarea,.ck-voice-card select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #e2e2de;border-radius:9px;background:#fff;color:#222;font:inherit;font-size:14px}
+.ck-voice-card textarea{resize:vertical}
+.ck-voice-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ck-voice-card audio{width:100%}
+.ck-voice-download{color:#333;font-size:13px;text-decoration:underline}
+.ck-voice-transcript{min-height:130px;padding:13px;border:1px solid #e9e9e6;border-radius:9px;background:#fafaf9;color:#555;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.ck-voice-grid{grid-template-columns:1fr}.ck-voice-heading{flex-direction:column}.ck-voice-card{padding:16px}}
