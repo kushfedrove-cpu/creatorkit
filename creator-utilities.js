@@ -2,7 +2,7 @@
   "use strict";
   const $ = (s, r=document) => r.querySelector(s);
   const tools = [
-    ["text-to-voice","Text to Voice","Listen to your script with browser voices","◖"],
+    ["text-to-voice","Text to Voice","Generate voiceovers with ElevenLabs","◖"],
     ["youtube-chapters","YouTube Chapters","Format timestamps into chapters","☷"],
     ["thumbnail-preview","Thumbnail Preview","Preview artwork at desktop and phone size","▧"],
     ["upload-checklist","Upload Checklist","Prepare every video before publishing","✓"],
@@ -83,7 +83,7 @@
 
   function panelMarkup(id,name,desc) {
     let body="";
-    if(id==="text-to-voice") body='<label>Your text<textarea id="ckVoiceText" rows="8" placeholder="Paste your YouTube script here..."></textarea></label><div class="ck-util-two"><label>Voice<select id="ckVoiceSelect"><option value="">Default device voice</option></select></label><label>Speaking speed <select id="ckVoiceRate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label></div><div class="ck-util-actions"><button class="btn btn-primary" id="ckSpeak" type="button">▶ Play voice</button><button class="btn btn-secondary" id="ckPause" type="button">Pause</button><button class="btn btn-secondary" id="ckStop" type="button">Stop</button></div><p class="ck-util-status" id="ckVoiceStatus">Uses voices available in your browser. Audio is played, not downloaded.</p>';
+    if(id==="text-to-voice") body='<label>Your text<textarea id="ckUtilVoiceText" rows="8" maxlength="5000" placeholder="Paste your YouTube script here..."></textarea></label><label>ElevenLabs voice<select id="ckUtilVoiceSelect"><option value="">Load available voices first…</option></select></label><div class="ck-util-actions"><button class="btn btn-secondary" id="ckUtilLoadVoices" type="button">↻ Load voices</button><button class="btn btn-primary" id="ckUtilGenerate" type="button">Generate voiceover</button></div><audio id="ckUtilAudio" controls hidden></audio><a id="ckUtilDownload" hidden download="creatorkit-voiceover.mp3">Download MP3</a><p class="ck-util-status" id="ckUtilVoiceStatus">Uses your connected ElevenLabs API key and plan quota.</p>';
     if(id==="youtube-chapters") body='<label>Video title <input id="ckChapterTitle" placeholder="My YouTube video"></label><label>Chapters (one per line: timestamp - title)<textarea id="ckChapterInput" rows="8" placeholder="00:00 Intro&#10;01:24 First tip&#10;03:10 Final thoughts"></textarea></label><button class="btn btn-primary" id="ckMakeChapters" type="button">Format chapters</button><div class="ck-util-output" id="ckChapterOutput">Your formatted chapters will appear here.</div>';
     if(id==="thumbnail-preview") body='<label>Choose thumbnail <input id="ckThumbFile" type="file" accept="image/*"></label><div class="ck-thumb-stage" id="ckThumbStage">Upload an image to preview it.</div><p class="ck-util-status" id="ckThumbInfo">Recommended thumbnail: 1280 × 720 px (16:9).</p>';
     if(id==="upload-checklist") body='<p>Tick each item before publishing. Your checklist stays on this page.</p><div class="ck-checklist" id="ckUploadChecks">'+["Title clearly explains the video promise","Thumbnail is readable on a phone","Description and important links are added","Audience setting is correct","Video visibility and schedule are correct","Captions/subtitles have been checked","End screen and cards are added where useful","Copyright and music usage are checked","Pinned comment is ready","Final playback and audio check is complete"].map((x,i)=>'<label><input type="checkbox" data-check="'+i+'"><span>'+x+'</span></label>').join("")+'</div><button class="btn btn-secondary" id="ckResetChecks" type="button">Reset checklist</button><p class="ck-util-status" id="ckCheckCount">0 of 10 completed</p>';
@@ -100,15 +100,47 @@
   }
 
   function wireVoice() {
-    const text=$("#ckVoiceText"), select=$("#ckVoiceSelect"), status=$("#ckVoiceStatus");
+    const text=$("#ckUtilVoiceText"), select=$("#ckUtilVoiceSelect"), status=$("#ckUtilVoiceStatus");
     if(!text||!select)return;
-    const synth=window.speechSynthesis;
-    function load(){if(!synth)return;const current=select.value;select.innerHTML='<option value="">Default device voice</option>';synth.getVoices().forEach((v,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=v.name+" ("+v.lang+")";select.append(o);});select.value=current;}
-    if(!synth){status.textContent="Speech playback is not supported in this browser.";return;}
-    load();synth.onvoiceschanged=load;
-    $("#ckSpeak").addEventListener("click",()=>{const value=text.value.trim();if(!value){status.textContent="Pehle apna text paste karo.";return;}synth.cancel();const u=new SpeechSynthesisUtterance(value);const voices=synth.getVoices();if(select.value!==""&&voices[Number(select.value)])u.voice=voices[Number(select.value)];u.rate=Number($("#ckVoiceRate").value)||1;u.onstart=()=>status.textContent="Playing voice preview...";u.onend=()=>status.textContent="Playback finished.";u.onerror=()=>status.textContent="Voice playback could not start.";synth.speak(u);});
-    $("#ckPause").addEventListener("click",()=>{if(synth.speaking)synth.pause();});
-    $("#ckStop").addEventListener("click",()=>{synth.cancel();status.textContent="Playback stopped.";});
+    const SUPABASE_URL="https://bjnpqatguryhgpeizmsr.supabase.co";
+    const SUPABASE_KEY="sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
+    const audio=$("#ckUtilAudio"), download=$("#ckUtilDownload");
+    let voices=[], audioUrl="";
+    async function request(payload){
+      const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      const {data,error}=await client.auth.getSession();
+      const token=data?.session?.access_token;
+      if(error||!token)throw new Error("Please log in to CreatorKit first.");
+      const response=await fetch(SUPABASE_URL+"/functions/v1/creator-ai",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"ElevenLabs request failed.");
+      return result;
+    }
+    $("#ckUtilLoadVoices").addEventListener("click",async()=>{
+      const b=$("#ckUtilLoadVoices");b.disabled=true;status.textContent="Loading ElevenLabs voices…";
+      try{
+        const result=await request({action:"voices"});voices=result.voices||[];
+        if(!voices.length)throw new Error("No voices returned. Check your ElevenLabs API key permissions.");
+        select.innerHTML="";
+        voices.forEach(v=>{const o=document.createElement("option");o.value=v.voice_id;o.textContent=v.name+(v.category?" · "+v.category:"");select.append(o);});
+        status.textContent=voices.length+" ElevenLabs voices loaded.";
+      }catch(e){status.textContent=e.message;}
+      finally{b.disabled=false;}
+    });
+    $("#ckUtilGenerate").addEventListener("click",async()=>{
+      const value=text.value.trim();
+      if(!value){status.textContent="Pehle apna text paste karo.";return;}
+      if(!select.value){status.textContent="Pehle Load voices dabao aur voice select karo.";return;}
+      const b=$("#ckUtilGenerate");b.disabled=true;b.textContent="Generating…";status.textContent="ElevenLabs is creating your voiceover…";
+      try{
+        const result=await request({action:"tts",voice_id:select.value,text:value});
+        const blob=new Blob([Uint8Array.from(atob(result.audio),(c)=>c.charCodeAt(0))],{type:"audio/mpeg"});
+        if(audioUrl)URL.revokeObjectURL(audioUrl);
+        audioUrl=URL.createObjectURL(blob);audio.src=audioUrl;audio.hidden=false;download.href=audioUrl;download.hidden=false;
+        audio.play().catch(()=>{});status.textContent="Voiceover ready. Listen or download your MP3.";
+      }catch(e){status.textContent=e.message;}
+      finally{b.disabled=false;b.textContent="Generate voiceover";}
+    });
   }
   function wireChapters(){
     $("#ckMakeChapters")?.addEventListener("click",()=>{const lines=$("#ckChapterInput").value.split(/\n/).map(x=>x.trim()).filter(Boolean);const valid=lines.filter(x=>/^\d{1,2}:\d{2}(:\d{2})?\s+[-–—:]\s*.+/.test(x));const out=$("#ckChapterOutput");if(!valid.length){out.textContent="Add chapters like 00:00 - Intro. First chapter should start at 00:00.";return;}if(!/^0:00(:00)?\s+[-–—:]/.test(valid[0])){out.textContent="YouTube chapters should start at 00:00. Add an opening chapter first.";return;}out.textContent=valid.join("\n");});
