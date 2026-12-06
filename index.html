@@ -1111,24 +1111,24 @@
           </div>
 
           <p class="privacy-lead">
-            CreatorKit is a static, local-first website. It has no server, database or user accounts. Your topics, keywords and generated drafts are handled inside this browser tab and are never sent to us or anyone else.
+            CreatorKit uses Supabase authentication to manage sign-in and account sessions. The creator tools generate results in your browser using built-in templates; your tool inputs are not sent to an AI service. Daily credit counts and planner data are stored in this browser. The site is hosted online and also loads a third-party advertising script, which may process information under its own privacy policy.
           </p>
 
           <div class="privacy-grid">
             <article class="privacy-item">
               <span class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
               <h3>Stored on this device</h3>
-              <p>Only your planner ideas are saved, using your browser’s <code>localStorage</code> under the key <code>creatorkit.planner.v1</code>. Generator inputs are not saved after you leave or refresh the page.</p>
+              <p>Planner data and daily usage credits are saved in your browser using local storage. Credit counts are browser-specific and can be cleared if you clear site data; they are not a secure account-wide balance.</p>
             </article>
             <article class="privacy-item">
               <span class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
               <h3>Nothing is collected</h3>
-              <p>No names, email addresses, passwords, payment details or other sensitive personal information are requested or collected. There are no analytics, cookies, tracking pixels or advertising IDs.</p>
+              <p>When you sign in, Supabase processes the email and authentication information needed to provide your account. Do not enter sensitive information into creator tool fields. The advertising provider may use cookies or similar technologies; review its own privacy information for details.</p>
             </article>
             <article class="privacy-item">
               <span class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg></span>
               <h3>No backend or third parties</h3>
-              <p>The generators use built-in JavaScript templates. This page loads no third-party scripts, fonts or images, and makes no network requests to generate results.</p>
+              <p>The generators use built-in JavaScript templates and do not call an AI API. CreatorKit loads Supabase for authentication and a third-party advertising script. Those services operate under their own privacy terms.</p>
             </article>
             <article class="privacy-item">
               <span class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></span>
@@ -1144,7 +1144,7 @@
             </div>
             <div>
               <h3>Hosting note</h3>
-              <p>If this static site is hosted online, the hosting provider may process standard server access logs independently of CreatorKit. CreatorKit itself does not create, receive or analyze those logs.</p>
+              <p>The hosting provider may process standard server access logs. Supabase handles authentication, and the advertising provider may process ad-related data. Their handling is governed by their respective policies.</p>
             </div>
             <div>
               <h3>Please keep it non-sensitive</h3>
@@ -1152,7 +1152,7 @@
             </div>
           </div>
 
-          <p class="privacy-updated">Last updated: December 4, 2026</p>
+          <p class="privacy-updated">Last updated: December 6, 2026</p>
         </div>
       </div>
     </section>
@@ -1335,7 +1335,7 @@
             <a href="#studio" data-open-tool="planner">Content planner</a>
             <a href="#about">About</a>
             <a href="#faq">FAQ</a>
-            <a href="#privacy">Privacy policy</a>
+            <a href="#privacy">Privacy Policy</a>
             <a href="#top">Back to top</a>
           </div>
         </div>
