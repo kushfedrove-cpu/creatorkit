@@ -31,7 +31,7 @@
       <div class="ck-ai-intro">
         <span class="ck-home-kicker">POWERED BY OPENAI</span>
         <h2>Make your next video happen.</h2>
-        <p>Generate original YouTube content with AI. Choose a tool, add your idea, and get a result you can edit and copy.</p>
+        <p>Generate original YouTube content with AI. Choose a tool, add your idea, and get a result you can edit and copy. Each generation uses 2 credits.</p>
       </div>
       <div class="ck-ai-layout">
         <form class="ck-ai-form" id="ckAiForm">
@@ -73,7 +73,7 @@
       </div>
 
       <section class="ck-voice-studio" aria-labelledby="ckVoiceHeading">
-        <div class="ck-voice-heading"><div><span class="ck-home-kicker">ELEVENLABS VOICE STUDIO</span><h3 id="ckVoiceHeading">Turn words into voice. Turn audio into text.</h3><p>Browse available voices, generate voiceovers, or transcribe an audio file.</p></div><span class="ck-voice-powered">Powered by ElevenLabs</span></div>
+        <div class="ck-voice-heading"><div><span class="ck-home-kicker">ELEVENLABS VOICE STUDIO</span><h3 id="ckVoiceHeading">Turn words into voice. Turn audio into text.</h3><p>Browse available voices, generate voiceovers, or transcribe an audio file. Voice generation and transcription each use 2 credits.</p></div><span class="ck-voice-powered">Powered by ElevenLabs</span></div>
         <div class="ck-voice-grid">
           <div class="ck-voice-card">
             <h4>Text to Speech</h4>
