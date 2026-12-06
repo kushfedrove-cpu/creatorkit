@@ -13,7 +13,7 @@
   const $ = (s, r=document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-  const key = () => 'ck.youtube.credits.v2.' + today();
+  const key = () => 'ck.youtube.credits.v3.' + today();
   const savedCredits = localStorage.getItem(key());
   let credits = savedCredits === null ? DAILY_CREDITS : Number(savedCredits);
   if (!Number.isFinite(credits) || credits < 0 || credits > DAILY_CREDITS) credits = DAILY_CREDITS;
@@ -33,7 +33,7 @@
     const homePanel = document.createElement('section');
     homePanel.className = 'tool-pane ck-home-pane is-active'; homePanel.id = 'panel-home';
     homePanel.setAttribute('role','tabpanel'); homePanel.setAttribute('aria-labelledby','tab-home');
-    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">50</strong><span>free tool runs left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p>50 free daily runs. Each YouTube Growth tool run uses 1 credit — no money is charged.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
+    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">50</strong><span>free credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p>50 free credits daily. Each YouTube Growth tool run uses 1 credit.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
     panes.prepend(homePanel);
     const homeGrid = $('#ckHomeGrid');
     const homeTools = [
@@ -57,7 +57,7 @@
       tab.type='button'; tab.className='tool-tab'; tab.id='tab-'+id;
       tab.dataset.tool=id; tab.setAttribute('role','tab'); tab.setAttribute('aria-selected','false');
       tab.setAttribute('aria-controls','panel-'+id); tab.tabIndex=-1;
-      tab.innerHTML='<span class="tool-tab-icon"><svg class="icon" aria-hidden="true"><use href="#'+icon+'"></use></svg></span><span class="tool-tab-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-credit-cost">1 free run</span>';
+      tab.innerHTML='<span class="tool-tab-icon"><svg class="icon" aria-hidden="true"><use href="#'+icon+'"></use></svg></span><span class="tool-tab-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-credit-cost">1 credit / run</span>';
       nav.append(tab);
       const panel=document.createElement('section');
       panel.className='tool-pane ck-new-pane'; panel.id='panel-'+id; panel.hidden=true;
@@ -68,7 +68,7 @@
     });
     const meter=document.createElement('div');
     meter.className='ck-credit-meter'; meter.id='ckCreditMeter';
-    meter.innerHTML='<div><strong>Daily credits</strong><span id="ckCreditsValue"></span></div><div class="ck-credit-track"><span id="ckCreditBar"></span></div><small>50 free runs each day · 1 run = 1 credit · resets daily · not money</small>';
+    meter.innerHTML='<div><strong>Daily credits</strong><span id="ckCreditsValue"></span></div><div class="ck-credit-track"><span id="ckCreditBar"></span></div><small>50 credits per day · 1 credit per run · resets daily</small>';
     const side=$('.studio-sidebar'); if(side) side.insertBefore(meter,$('.sidebar-note'));
     updateMeter();
     TOOLS.forEach(([id])=>wire(id));
