@@ -14,7 +14,8 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => new Date().toISOString().slice(0,10);
   const key = () => 'ck.youtube.credits.' + today();
-  let credits = Number(localStorage.getItem(key()));
+  const savedCredits = localStorage.getItem(key());
+  let credits = savedCredits === null ? DAILY_CREDITS : Number(savedCredits);
   if (!Number.isFinite(credits) || credits < 0 || credits > DAILY_CREDITS) credits = DAILY_CREDITS;
   let activeImage = null;
 
