@@ -99,11 +99,9 @@ body:not(.ck-auth-locked) .hero,
 body:not(.ck-auth-locked) #features,
 body:not(.ck-auth-locked) #how-it-works,
 body:not(.ck-auth-locked) #about,
-body:not(.ck-auth-locked) #privacy,
 body:not(.ck-auth-locked) #pricing,
 body:not(.ck-auth-locked) #faq,
-body:not(.ck-auth-locked) .cta-section,
-body:not(.ck-auth-locked) .site-footer { display:none !important; }
+body:not(.ck-auth-locked) .cta-section { display:none !important; }
 body:not(.ck-auth-locked) .desktop-nav,
 body:not(.ck-auth-locked) .privacy-link { display:none !important; }
 body:not(.ck-auth-locked) .site-header { position:sticky; top:0; }
@@ -114,4 +112,20 @@ body:not(.ck-auth-locked) #studio .studio-shell { display:grid; grid-template-co
 body:not(.ck-auth-locked) #studio .studio-main { min-width:0; }
 @media(max-width:760px) {
   body:not(.ck-auth-locked) #studio .studio-shell { grid-template-columns:1fr; }
+}
+
+/* Keep privacy and contact accessible from the signed-in workspace footer. */
+.site-footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.site-footer a:hover { opacity: .72; }
+body:not(.ck-auth-locked) .site-footer { display:block !important; padding:18px 28px; border-top:1px solid #ededeb; background:#fff; color:#666; }
+body:not(.ck-auth-locked) .site-footer .footer-top,
+body:not(.ck-auth-locked) .site-footer .footer-disclaimer { display:none !important; }
+body:not(.ck-auth-locked) .site-footer .footer-bottom { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+body:not(.ck-auth-locked) .site-footer .footer-bottom p { margin:0; color:#777; font-size:12px; }
+body:not(.ck-auth-locked) #privacy { display:block !important; padding:42px 24px; background:#fafaf9; }
+body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
+@media(max-width:760px) {
+ body:not(.ck-auth-locked) .site-footer { padding:16px; }
+ body:not(.ck-auth-locked) .site-footer .footer-bottom { align-items:flex-start; flex-direction:column; }
+ body:not(.ck-auth-locked) #privacy { padding:28px 16px; }
 }
