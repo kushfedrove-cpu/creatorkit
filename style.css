@@ -5706,3 +5706,50 @@ body {
 }
 .output-head,
 .planner-list-head { background: #f8f9fd !important; }
+
+
+/* Explicit high-specificity fixes for Studio dark surfaces and unreadable text */
+html body #studio .studio-shell,
+html body #studio .studio-main,
+html body #studio .tool-panes,
+html body #studio .tool-pane,
+html body #studio .tool-layout {
+  background: #f7f8fc !important;
+  color: #172033 !important;
+}
+html body #studio .studio-shell { border-color: #e1e6f0 !important; }
+html body #studio .input-panel,
+html body #studio .output-panel,
+html body #studio .panel-card {
+  background: #fff !important;
+  color: #172033 !important;
+}
+html body #studio textarea.text-input,
+html body #studio input.text-input,
+html body #studio select.text-input,
+html body #studio .field textarea,
+html body #studio .field input {
+  background-color: #fff !important;
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+  caret-color: #172033 !important;
+  border-color: #d7deeb !important;
+}
+html body #studio textarea.text-input::placeholder,
+html body #studio input.text-input::placeholder,
+html body #studio .field textarea::placeholder,
+html body #studio .field input::placeholder {
+  color: #8792a8 !important;
+  opacity: 1 !important;
+}
+html body #studio .field label,
+html body #studio .field-top,
+html body #studio .field-hint,
+html body #studio .char-count,
+html body #studio .panel-label,
+html body #studio .panel-card-note,
+html body #studio .output-body,
+html body #studio .output-body p,
+html body #studio .output-body h4 {
+  color: #46516a !important;
+}
