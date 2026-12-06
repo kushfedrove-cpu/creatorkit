@@ -54,7 +54,6 @@
     initHeader();
     initMobileMenu();
     initToolTabs();
-    initOutputLanguage();
     initToolLinks();
     initCounters();
     initExamples();
@@ -1945,19 +1944,24 @@ async function initCreatorKitAuth() {
   };
   paymentRoot.querySelector('.ck-payment-close').addEventListener('click', closePayment);
   paymentRoot.addEventListener('click', (event) => { if (event.target === paymentRoot) closePayment(); });
-  upgradeRoot.querySelectorAll('[data-upgrade-plan]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const plan = button.dataset.upgradePlan;
-      const planSelect = document.getElementById('ck-payment-plan');
-      if (planSelect) planSelect.value = plan;
-      const amount = plan === 'pro' ? '₹199' : '₹499';
-      paymentRoot.querySelector('#ck-payment-title').textContent = plan === 'pro' ? 'Continue with Pro · ₹199' : 'Continue with Premium · ₹499';
-      paymentRoot.querySelector('#ck-payment-summary').textContent = 'Pay ' + amount + ' using any UPI app, then enter your UPI transaction reference below.';
-      if (paymentForm) paymentRoot.querySelector('#ck-payment-form-slot').appendChild(paymentForm);
-      closeUpgrade();
-      paymentRoot.classList.add('is-open');
-    });
-  });
+  const openPaymentForPlan = (plan) => {
+    const safePlan = plan === 'premium' ? 'premium' : 'pro';
+    const planSelect = document.getElementById('ck-payment-plan');
+    if (planSelect) planSelect.value = safePlan;
+    const amount = safePlan === 'pro' ? '₹199' : '₹499';
+    paymentRoot.querySelector('#ck-payment-title').textContent = safePlan === 'pro' ? 'Continue with Pro · ₹199' : 'Continue with Premium · ₹499';
+    paymentRoot.querySelector('#ck-payment-summary').textContent = 'Pay ' + amount + ' using any UPI app, then enter your UPI transaction reference below.';
+    if (paymentForm) paymentRoot.querySelector('#ck-payment-form-slot').appendChild(paymentForm);
+    closeUpgrade();
+    paymentRoot.classList.add('is-open');
+  };
+  upgradeRoot.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-upgrade-plan]') : null;
+    if (!button || !upgradeRoot.contains(button)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openPaymentForPlan(button.dataset.upgradePlan);
+  }, true);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeUpgrade(); });
 
 
