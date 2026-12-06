@@ -22,6 +22,32 @@
   function addTools() {
     const nav = $('#toolTabs'), panes = $('.tool-panes');
     if (!nav || !panes || $('#tab-video-analyzer')) return;
+    const homeTab = document.createElement('button');
+    homeTab.type = 'button'; homeTab.className = 'tool-tab ck-home-tab is-active';
+    homeTab.id = 'tab-home'; homeTab.dataset.tool = 'home';
+    homeTab.setAttribute('role','tab'); homeTab.setAttribute('aria-selected','true');
+    homeTab.setAttribute('aria-controls','panel-home'); homeTab.tabIndex = 0;
+    homeTab.innerHTML = '<span class="tool-tab-icon">⌂</span><span class="tool-tab-text"><strong>Home</strong><small>Your creative workspace</small></span>';
+    nav.prepend(homeTab);
+    homeTab.addEventListener('click', () => select('home'));
+    const homePanel = document.createElement('section');
+    homePanel.className = 'tool-pane ck-home-pane is-active'; homePanel.id = 'panel-home';
+    homePanel.setAttribute('role','tabpanel'); homePanel.setAttribute('aria-labelledby','tab-home');
+    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">20</strong><span>free credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p>All tools are free with a daily credit limit.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
+    panes.prepend(homePanel);
+    const homeGrid = $('#ckHomeGrid');
+    const homeTools = [
+      ['titles','Titles','Write clickable YouTube titles','✎'],['description','Description','Create a ready-to-edit description','▤'],
+      ['hashtags','Hashtags','Find relevant hashtags','＃'],['tags','Tags','Build searchable video tags','⌗'],
+      ['thumbnails','Thumbnails','Explore thumbnail concepts','▧'],['planner','Content Planner','Organize your upload ideas','▦'],
+      ...TOOLS.map(([id,name,desc]) => [id,name,desc,'✦'])
+    ];
+    homeTools.forEach(([id,name,desc,mark]) => {
+      const card=document.createElement('button'); card.type='button'; card.className='ck-home-card'; card.dataset.openTool=id;
+      card.innerHTML='<span class="ck-home-card-icon">'+mark+'</span><span class="ck-home-card-copy"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-home-card-arrow">↗</span>';
+      homeGrid.append(card);
+      card.addEventListener('click',()=>select(id));
+    });
     const label = document.createElement('span');
     label.className = 'nav-section-label nav-section-label-spaced';
     label.textContent = 'YouTube Growth';
@@ -46,6 +72,7 @@
     const side=$('.studio-sidebar'); if(side) side.insertBefore(meter,$('.sidebar-note'));
     updateMeter();
     TOOLS.forEach(([id])=>wire(id));
+    select('home');
   }
   function panelMarkup(id,name,desc) {
     const fields = {
@@ -62,13 +89,14 @@
   function select(id) {
     document.querySelectorAll('.tool-tab').forEach(t=>{const on=t.dataset.tool===id;t.classList.toggle('is-active',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;});
     document.querySelectorAll('.tool-pane').forEach(p=>{const on=p.id==='panel-'+id;p.hidden=!on;p.classList.toggle('is-active',on);});
-    const names={...Object.fromEntries(TOOLS.map(([k,n])=>[k,n]))};
+    const names={home:'Home',...Object.fromEntries(TOOLS.map(([k,n])=>[k,n]))};
     const title=$('#activeToolName'); if(title) title.textContent=names[id]||id;
   }
   function updateMeter() {
     const v=$('#ckCreditsValue'), b=$('#ckCreditBar');
     if(v) v.textContent=credits+' / '+DAILY_CREDITS;
     if(b) b.style.width=(credits/DAILY_CREDITS*100)+'%';
+    const home=$('#ckHomeCredits'); if(home) home.textContent=credits;
   }
   function spend() {
     if(credits<1){alert('Aaj ke free credits khatam ho gaye. Kal 20 credits reset honge.');return false;}
