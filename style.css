@@ -5636,3 +5636,73 @@ body {
 .ck-auth-switch { color: #586fda !important; }
 :focus-visible { outline-color: rgba(92,113,231,.75); }
 ::selection { background: rgba(113,132,238,.22); color: #172033; }
+
+
+/* CreatorKit Studio — restore a consistent black workspace */
+.studio-section,
+.studio-shell,
+.studio-sidebar,
+.studio-main,
+.studio-topbar,
+.tool-pane {
+  background: #080b14 !important;
+  color: #f4f6ff !important;
+}
+.studio-shell {
+  border-color: rgba(148,163,184,.16) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.24) !important;
+}
+.studio-sidebar,
+.studio-topbar {
+  border-color: rgba(148,163,184,.14) !important;
+}
+.tool-tab { color: #aab4ca !important; }
+.tool-tab:hover { background: rgba(255,255,255,.06) !important; color: #fff !important; }
+.tool-tab.is-active {
+  background: linear-gradient(90deg, rgba(93,113,255,.22), rgba(137,93,255,.12)) !important;
+  color: #fff !important;
+}
+.tool-tab-text strong,
+.studio-breadcrumb,
+.studio-breadcrumb strong { color: #f4f6ff !important; }
+.tool-tab-text small,
+.studio-topbar .muted { color: #929db5 !important; }
+.input-panel,
+.output-panel,
+.panel-card,
+.planner-list-panel,
+.title-item,
+.description-preview,
+.thumb-card,
+.planner-item,
+.planner-stat {
+  background: #111827 !important;
+  border-color: rgba(148,163,184,.18) !important;
+  color: #f4f6ff !important;
+}
+.input-panel label,
+.output-panel label,
+.panel-card label,
+.output-body,
+.output-body p,
+.output-body li { color: #d7deee !important; }
+.text-input,
+.field input,
+.field textarea,
+.field select {
+  background: #080d19 !important;
+  border-color: rgba(148,163,184,.24) !important;
+  color: #f4f6ff !important;
+}
+.text-input::placeholder,
+.field input::placeholder,
+.field textarea::placeholder { color: #8792aa !important; }
+.example-chip,
+.hashtag-chip,
+.tag-chip {
+  background: #1a2233 !important;
+  border-color: rgba(148,163,184,.2) !important;
+  color: #cbd5e1 !important;
+}
+.output-head,
+.planner-list-head { background: #0d1422 !important; }
