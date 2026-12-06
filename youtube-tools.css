@@ -161,3 +161,24 @@ body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
   .ck-home-pane p,.ck-new-pane p,.ck-new-pane small,.ck-home-pane small{font-size:14px}
   .studio-sidebar .tool-tab-text strong{font-size:12px}
 }
+
+
+/* AI Studio */
+.ck-ai-pane{padding:34px 42px 48px;background:#fff;color:#191919}
+.ck-ai-intro{max-width:760px;margin-bottom:24px}
+.ck-ai-intro h2{font-size:26px;letter-spacing:-.04em;color:#171717}
+.ck-ai-intro p{margin-top:8px;color:#858580;font-size:14px;line-height:1.6}
+.ck-ai-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:18px;align-items:stretch}
+.ck-ai-form{display:grid;gap:14px;padding:22px;border:1px solid #e9e9e6;border-radius:13px;background:#fff}
+.ck-ai-form label{display:grid;gap:7px;color:#444;font-size:13px;font-weight:650}
+.ck-ai-form input,.ck-ai-form textarea,.ck-ai-form select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e2e2de;border-radius:9px;background:#fff;color:#222;font:inherit;font-size:14px}
+.ck-ai-form textarea{min-height:125px;resize:vertical}
+.ck-ai-result{min-height:360px;padding:22px;border:1px solid #e9e9e6;border-radius:13px;background:#fff}
+.ck-ai-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #ededeb}
+.ck-ai-result-head strong{font-size:13px;color:#333}
+.ck-ai-result-body{padding-top:16px;color:#454541;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.ck-ai-status{min-height:20px;color:#777;font-size:12px}
+.ck-ai-result-body:empty:before{content:"Your AI-generated result will appear here.";color:#999}
+.ck-ai-tab-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#f1f1ee;color:#555;font-size:17px}
+@media(max-width:900px){.ck-ai-layout{grid-template-columns:1fr}}
+@media(max-width:760px){.ck-ai-pane{padding:24px 16px 32px}.ck-ai-form,.ck-ai-result{padding:16px}.ck-ai-intro h2{font-size:23px}}
