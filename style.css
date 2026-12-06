@@ -5638,35 +5638,35 @@ body {
 ::selection { background: rgba(113,132,238,.22); color: #172033; }
 
 
-/* CreatorKit Studio — restore a consistent black workspace */
+/* CreatorKit Studio — fully light workspace, no black surfaces */
 .studio-section,
 .studio-shell,
 .studio-sidebar,
 .studio-main,
 .studio-topbar,
 .tool-pane {
-  background: #080b14 !important;
-  color: #f4f6ff !important;
+  background: #f7f8fc !important;
+  color: #172033 !important;
 }
 .studio-shell {
-  border-color: rgba(148,163,184,.16) !important;
-  box-shadow: 0 24px 70px rgba(0,0,0,.24) !important;
+  border-color: rgba(37,53,89,.12) !important;
+  box-shadow: 0 24px 70px rgba(38,51,91,.10) !important;
 }
 .studio-sidebar,
 .studio-topbar {
-  border-color: rgba(148,163,184,.14) !important;
+  border-color: rgba(37,53,89,.10) !important;
 }
-.tool-tab { color: #aab4ca !important; }
-.tool-tab:hover { background: rgba(255,255,255,.06) !important; color: #fff !important; }
+.tool-tab { color: #65718a !important; }
+.tool-tab:hover { background: #eef1f9 !important; color: #34415f !important; }
 .tool-tab.is-active {
-  background: linear-gradient(90deg, rgba(93,113,255,.22), rgba(137,93,255,.12)) !important;
-  color: #fff !important;
+  background: linear-gradient(90deg, rgba(93,113,255,.12), rgba(137,93,255,.07)) !important;
+  color: #4e65d1 !important;
 }
 .tool-tab-text strong,
 .studio-breadcrumb,
-.studio-breadcrumb strong { color: #f4f6ff !important; }
+.studio-breadcrumb strong { color: #172033 !important; }
 .tool-tab-text small,
-.studio-topbar .muted { color: #929db5 !important; }
+.studio-topbar .muted { color: #8993a8 !important; }
 .input-panel,
 .output-panel,
 .panel-card,
@@ -5676,33 +5676,33 @@ body {
 .thumb-card,
 .planner-item,
 .planner-stat {
-  background: #111827 !important;
-  border-color: rgba(148,163,184,.18) !important;
-  color: #f4f6ff !important;
+  background: #fff !important;
+  border-color: rgba(37,53,89,.12) !important;
+  color: #172033 !important;
 }
 .input-panel label,
 .output-panel label,
 .panel-card label,
 .output-body,
 .output-body p,
-.output-body li { color: #d7deee !important; }
+.output-body li { color: #46516a !important; }
 .text-input,
 .field input,
 .field textarea,
 .field select {
-  background: #080d19 !important;
-  border-color: rgba(148,163,184,.24) !important;
-  color: #f4f6ff !important;
+  background: #fff !important;
+  border-color: rgba(37,53,89,.16) !important;
+  color: #172033 !important;
 }
 .text-input::placeholder,
 .field input::placeholder,
-.field textarea::placeholder { color: #8792aa !important; }
+.field textarea::placeholder { color: #9aa3b5 !important; }
 .example-chip,
 .hashtag-chip,
 .tag-chip {
-  background: #1a2233 !important;
-  border-color: rgba(148,163,184,.2) !important;
-  color: #cbd5e1 !important;
+  background: #f5f6fb !important;
+  border-color: rgba(37,53,89,.10) !important;
+  color: #53617d !important;
 }
 .output-head,
-.planner-list-head { background: #0d1422 !important; }
+.planner-list-head { background: #f8f9fd !important; }
