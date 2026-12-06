@@ -9,7 +9,7 @@
     ['thumbnail-checker','Thumbnail Checker','Check image quality','i-image'],
     ['growth-assistant','Channel Growth Assistant','Your next growth steps','i-trending-up']
   ];
-  const DAILY_CREDITS = 50;
+  const DAILY_CREDITS = 200;
   const $ = (s, r=document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -33,7 +33,7 @@
     const homePanel = document.createElement('section');
     homePanel.className = 'tool-pane ck-home-pane is-active'; homePanel.id = 'panel-home';
     homePanel.setAttribute('role','tabpanel'); homePanel.setAttribute('aria-labelledby','tab-home');
-    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">50</strong><span>free credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p>50 free credits daily. Each YouTube Growth tool run uses 1 credit.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
+    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">50</strong><span>free credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p>200 free credits daily. Every tool run uses 2 credits.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
     panes.prepend(homePanel);
     const homeGrid = $('#ckHomeGrid');
     const homeTools = [
@@ -57,7 +57,7 @@
       tab.type='button'; tab.className='tool-tab'; tab.id='tab-'+id;
       tab.dataset.tool=id; tab.setAttribute('role','tab'); tab.setAttribute('aria-selected','false');
       tab.setAttribute('aria-controls','panel-'+id); tab.tabIndex=-1;
-      tab.innerHTML='<span class="tool-tab-icon"><svg class="icon" aria-hidden="true"><use href="#'+icon+'"></use></svg></span><span class="tool-tab-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-credit-cost">1 credit / run</span>';
+      tab.innerHTML='<span class="tool-tab-icon"><svg class="icon" aria-hidden="true"><use href="#'+icon+'"></use></svg></span><span class="tool-tab-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-credit-cost">2 credits / run</span>';
       nav.append(tab);
       const panel=document.createElement('section');
       panel.className='tool-pane ck-new-pane'; panel.id='panel-'+id; panel.hidden=true;
@@ -68,9 +68,10 @@
     });
     const meter=document.createElement('div');
     meter.className='ck-credit-meter'; meter.id='ckCreditMeter';
-    meter.innerHTML='<div><strong>Daily credits</strong><span id="ckCreditsValue"></span></div><div class="ck-credit-track"><span id="ckCreditBar"></span></div><small>50 credits per day · 1 credit per run · resets daily</small>';
+    meter.innerHTML='<div><strong>Daily credits</strong><span id="ckCreditsValue"></span></div><div class="ck-credit-track"><span id="ckCreditBar"></span></div><small>50 credits per day · 2 credits per run · resets daily</small>';
     const side=$('.studio-sidebar'); if(side) side.insertBefore(meter,$('.sidebar-note'));
     updateMeter();
+    installCreditPopup();
     TOOLS.forEach(([id])=>wire(id));
     select('home');
   }
@@ -84,7 +85,7 @@
       'thumbnail-checker': '<label>Upload thumbnail image<input id="tc-file" type="file" accept="image/*"></label><div id="tc-preview" class="ck-thumb-preview">Your image preview will appear here</div><div id="tc-result" class="ck-result-note">Recommended YouTube thumbnail size: 1280 × 720 (16:9)</div>',
       'growth-assistant': '<label>Channel niche<input id="ga-niche" placeholder="e.g. Minecraft gaming"></label><label>Subscribers<input id="ga-subs" type="number" min="0" placeholder="e.g. 1500"></label><label>Average views per upload<input id="ga-views" type="number" min="0" placeholder="e.g. 900"></label><label>Main challenge<select id="ga-challenge"><option>Low views</option><option>Low click-through rate</option><option>Low audience retention</option><option>Inconsistent uploads</option><option>Not gaining subscribers</option></select></label>'
     };
-    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'. Each run uses 1 of your 50 free daily credits.</p></div><span class="tool-head-badge">1 credit / run</span></div><div class="ck-tool-grid"><form class="panel-card input-panel ck-new-form" id="form-'+id+'"><div class="panel-card-head"><span class="panel-label">Your inputs</span><span class="panel-card-note">No sign-up to a third-party API</span></div>'+fields[id]+'<button class="btn btn-primary btn-block generate-btn" type="submit"><span class="btn-label">'+(id==='thumbnail-checker'?'Check thumbnail · 1 credit':'Generate result · 1 credit')+'</span></button><p class="form-footnote">Template-based helper. It does not fetch private YouTube analytics or live competitor data.</p></form><div class="panel-card output-panel"><div class="output-head"><div><span class="panel-label">Your result</span><h4>'+name+' output</h4></div><button class="btn btn-secondary btn-sm ck-copy" type="button" disabled>Copy</button></div><div class="output-body ck-output" id="out-'+id+'"><p>Fill in the details and run this tool. Your result will appear here.</p></div></div></div>';
+    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'. Each run uses 2 of your 200 free daily credits.</p></div><span class="tool-head-badge">1 credit / run</span></div><div class="ck-tool-grid"><form class="panel-card input-panel ck-new-form" id="form-'+id+'"><div class="panel-card-head"><span class="panel-label">Your inputs</span><span class="panel-card-note">No sign-up to a third-party API</span></div>'+fields[id]+'<button class="btn btn-primary btn-block generate-btn" type="submit"><span class="btn-label">'+(id==='thumbnail-checker'?'Check thumbnail · 2 credits':'Generate result · 2 credits')+'</span></button><p class="form-footnote">Template-based helper. It does not fetch private YouTube analytics or live competitor data.</p></form><div class="panel-card output-panel"><div class="output-head"><div><span class="panel-label">Your result</span><h4>'+name+' output</h4></div><button class="btn btn-secondary btn-sm ck-copy" type="button" disabled>Copy</button></div><div class="output-body ck-output" id="out-'+id+'"><p>Fill in the details and run this tool. Your result will appear here.</p></div></div></div>';
   }
   function select(id) {
     document.querySelectorAll('.tool-tab').forEach(t=>{const on=t.dataset.tool===id;t.classList.toggle('is-active',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;});
@@ -97,10 +98,29 @@
     if(v) v.textContent=credits+' / '+DAILY_CREDITS;
     if(b) b.style.width=(credits/DAILY_CREDITS*100)+'%';
     const home=$('#ckHomeCredits'); if(home) home.textContent=credits;
+    const top=$('#ck-top-credits'); if(top) top.textContent=credits+' credits';
   }
-  function spend() {
-    if(credits<1){window.dispatchEvent(new CustomEvent('ck:credits-exhausted'));return false;}
-    credits--;localStorage.setItem(key(),String(credits));updateMeter();return true;
+  function spend(cost=2) {
+    if(credits<cost){window.dispatchEvent(new CustomEvent('ck:credits-exhausted'));return false;}
+    credits-=cost;localStorage.setItem(key(),String(credits));updateMeter();
+    window.dispatchEvent(new CustomEvent('ck:credits-updated',{detail:{credits,limit:DAILY_CREDITS}}));
+    return true;
+  }
+  window.CKCredits = {
+    consume: (cost=2) => spend(cost),
+    get: () => credits,
+    limit: DAILY_CREDITS
+  };
+  function installCreditPopup() {
+    if(document.getElementById('ck-credit-popup')) return;
+    const popup=document.createElement('div');
+    popup.id='ck-credit-popup';
+    popup.innerHTML='<div class="ck-credit-popup-card" role="dialog" aria-modal="true" aria-labelledby="ck-credit-popup-title"><button type="button" class="ck-credit-popup-close" aria-label="Close">×</button><span class="ck-home-kicker">DAILY LIMIT REACHED</span><h2 id="ck-credit-popup-title">You have used all 200 credits.</h2><p>Upgrade your CreatorKit plan to request more usage. You can review the available plans and payment instructions.</p><div class="ck-credit-popup-actions"><button type="button" class="btn btn-secondary ck-credit-popup-close-action">Maybe later</button><a class="btn btn-primary" href="#pricing">View plans & buy</a></div></div>';
+    document.body.append(popup);
+    const close=()=>popup.classList.remove('is-open');
+    popup.querySelectorAll('.ck-credit-popup-close,.ck-credit-popup-close-action').forEach(b=>b.addEventListener('click',close));
+    popup.addEventListener('click',e=>{if(e.target===popup)close();});
+    window.addEventListener('ck:credits-exhausted',()=>popup.classList.add('is-open'));
   }
   function wire(id) {
     const form=$('#form-'+id); if(!form)return;
@@ -146,7 +166,7 @@
           const ratio=img.naturalWidth/img.naturalHeight, ok=img.naturalWidth>=1280&&img.naturalHeight>=720&&Math.abs(ratio-16/9)<.02;
           $('#tc-preview').innerHTML='<img src="'+url+'" alt="Thumbnail preview">';
           $('#tc-result').innerHTML='<b>'+img.naturalWidth+' × '+img.naturalHeight+' px</b><p>'+(ok?'Good: close to recommended 16:9 size.':'Needs review: aim for 1280 × 720 pixels and a 16:9 ratio.')+'</p><p>Keep important text large, use strong contrast, and preview at phone size.</p>';
-          $('#out-thumbnail-checker').innerHTML='<p>Preview ready. Click <b>Check thumbnail</b> to use 1 daily credit and see the result here.</p>';$('.ck-copy',form.parentElement).disabled=true;
+          $('#out-thumbnail-checker').innerHTML='<p>Preview ready. Click <b>Check thumbnail</b> to use 2 daily credits and see the result here.</p>';$('.ck-copy',form.parentElement).disabled=true;
         };img.src=url;
       });
     }
