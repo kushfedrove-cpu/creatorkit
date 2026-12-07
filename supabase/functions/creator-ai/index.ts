@@ -49,6 +49,52 @@ Deno.serve(async (req: Request) => {
       requestBody = await req.json();
       action = String(requestBody.action || "");
     }
+
+    if (action === "chat") {
+      if (!openaiKey) return json({ error: "OpenAI key is missing from Supabase Secrets." }, 500);
+      const messages = Array.isArray(requestBody.messages) ? requestBody.messages.slice(-12) : [];
+      const safeMessages = messages.filter((m: any) => ["user","assistant"].includes(m?.role) && typeof m?.content === "string").map((m: any) => ({ role:m.role, content:m.content.slice(0,3000) }));
+      if (!safeMessages.length) return json({ error: "Write a message first." }, 400);
+      const pendingTool = requestBody.pending_tool;
+      if (requestBody.approved === true && pendingTool && typeof pendingTool === "object") {
+        const name = String((pendingTool as any).name || ""), args = (pendingTool as any).arguments || {};
+        if (name === "generate_image") {
+          const prompt = String(args.prompt || "").trim().slice(0,2048);
+          if (prompt.length < 3) return json({ error:"The image prompt is too short." },400);
+          const accountId=Deno.env.get("CLOUDFLARE_ACCOUNT_ID"), apiToken=Deno.env.get("CLOUDFLARE_API_TOKEN");
+          if(!accountId||!apiToken)return json({error:"Cloudflare Workers AI secrets are missing."},500);
+          const ir=await fetch("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(accountId)+"/ai/run/@cf/black-forest-labs/flux-1-schnell",{method:"POST",headers:{"Authorization":"Bearer "+apiToken,"Content-Type":"application/json"},body:JSON.stringify({prompt,steps:4})});
+          const result=await ir.json();if(!ir.ok||result?.success===false)return json({error:result?.errors?.[0]?.message||"Image generation failed."},502);
+          const image=result?.result?.image||result?.image;if(!image||typeof image!=="string")return json({error:"No image was returned."},502);
+          return json({text:"Your image is ready! You can view it here and download it.",image,content_type:"image/jpeg"});
+        }
+        if (name === "generate_youtube_content") {
+          const task=String(args.task||"script"),topic=String(args.topic||"").trim().slice(0,3000),audience=String(args.audience||"YouTube viewers").slice(0,300),language=String(args.language||"Hinglish").slice(0,30),tone=String(args.tone||"Engaging").slice(0,60);
+          const taskNames:Record<string,string>={titles:"Create 10 catchy, non-misleading YouTube titles with different angles.",description:"Write a complete YouTube description with a strong opening, useful sections, relevant keywords and a natural call to action.",script:"Write a complete YouTube video script with a strong hook, intro, clear sections, transitions and outro.",shorts:"Create a punchy YouTube Shorts script with a fast hook, concise value, visual directions and a memorable ending.",hashtags:"Suggest 15 highly relevant YouTube hashtags.",tags:"Suggest relevant YouTube search tags, mixing broad and specific phrases.",ideas:"Generate 12 original YouTube video ideas with a one-line angle for each.",growth:"Create a practical 7-day YouTube channel growth action plan. Do not promise views or subscribers."};
+          if(!taskNames[task]||topic.length<3)return json({error:"The requested creator task or topic is invalid."},400);
+          const prompt=[taskNames[task],"Topic: "+topic,"Audience: "+audience,"Language: "+language+". If Hinglish, use natural Roman-script Hindi mixed with English.","Tone: "+tone,"Make the result specific, useful and ready to edit. Do not claim to have checked live analytics."].join("\n");
+          const gr=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+openaiKey,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6-luna",input:[{role:"developer",content:"You are CreatorKit, a practical and honest YouTube creator assistant. Do not invent analytics, links or timestamps."},{role:"user",content:prompt}],max_output_tokens:1800})});
+          const generated=await gr.json();if(!gr.ok)return json({error:generated?.error?.message||"Content generation failed."},502);
+          const output=(generated.output||[]).filter((x:any)=>x.type==="message").flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n").trim();
+          if(!output)return json({error:"AI returned an empty result."},502);return json({text:output});
+        }
+        return json({error:"That CreatorKit action is not available yet."},400);
+      }
+      const tools=[
+        {type:"function",name:"generate_image",description:"Generate an image when the user explicitly asks for a picture, illustration, artwork or image. Do not use for ordinary questions.",parameters:{type:"object",properties:{prompt:{type:"string",description:"Detailed visual prompt for image generation."}},required:["prompt"],additionalProperties:false},strict:true},
+        {type:"function",name:"generate_youtube_content",description:"Create YouTube titles, descriptions, full scripts, Shorts scripts, hashtags, tags, video ideas or a growth plan when requested.",parameters:{type:"object",properties:{task:{type:"string",enum:["titles","description","script","shorts","hashtags","tags","ideas","growth"]},topic:{type:"string"},audience:{type:"string"},language:{type:"string",enum:["Hinglish","Hindi","English"]},tone:{type:"string",enum:["Engaging","Funny","Educational","Professional","Storytelling"]}},required:["task","topic","audience","language","tone"],additionalProperties:false},strict:true}
+      ];
+      const ar=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+openaiKey,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6-luna",instructions:"You are CreatorKit AI, a friendly creator assistant. Reply naturally in the user's language, especially Hinglish, Hindi or English. Answer normal questions directly. You can generate images and YouTube content with available tools. Only call a tool when clearly requested. Never claim a tool ran unless it did. Ask one concise question if unclear. Credit-using actions require user approval.",input:safeMessages,tools,tool_choice:"auto",max_output_tokens:900})});
+      const agent=await ar.json();if(!ar.ok)return json({error:agent?.error?.message||"CreatorKit AI could not respond."},502);
+      const call=(agent.output||[]).find((x:any)=>x.type==="function_call");
+      if(call){let args:any={};try{args=JSON.parse(call.arguments||"{}");}catch(_){return json({error:"AI returned an invalid tool request."},502);}
+        const allowed=call.name==="generate_image"||call.name==="generate_youtube_content";if(!allowed)return json({error:"That tool is not available."},400);
+        return json({confirmation_required:true,credits:call.name==="generate_image"?4:2,label:call.name==="generate_image"?"Generate image":"Generate YouTube content",pending_tool:{name:call.name,arguments:args}});
+      }
+      const answer=(agent.output||[]).filter((x:any)=>x.type==="message").flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n").trim();
+      return json({text:answer||"I’m here to help. What would you like to create?"});
+    }
+
     if (action === "image") {
       const prompt = String(requestBody.prompt || "").trim().slice(0, 2048);
       const steps = Math.max(4, Math.min(8, Number(requestBody.steps) || 4));
