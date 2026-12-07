@@ -72,6 +72,24 @@
         </div>
       </div>
 
+      <section class="ck-voice-studio" aria-labelledby="ckImageHeading">
+        <div class="ck-voice-heading"><div><span class="ck-home-kicker">CLOUDFLARE WORKERS AI</span><h3 id="ckImageHeading">Text to Image</h3><p>Describe the image you want. CreatorKit generates one image per request using 4 credits.</p></div><span class="ck-voice-powered">Powered by FLUX.1 schnell</span></div>
+        <div class="ck-voice-grid">
+          <div class="ck-voice-card">
+            <h4>Create an image</h4>
+            <label>Describe your image<textarea id="ckImagePrompt" maxlength="2048" rows="5" placeholder="Example: A cinematic 3D gaming setup, neon blue and purple lighting, detailed, high quality…"></textarea></label>
+            <button class="btn btn-primary btn-block" type="button" id="ckImageGenerate">Generate image · 4 credits</button>
+            <p class="ck-ai-status" id="ckImageStatus" aria-live="polite">One image is generated per request. Cloudflare usage limits may apply.</p>
+          </div>
+          <div class="ck-voice-card">
+            <h4>Your generated image</h4>
+            <img id="ckImagePreview" alt="Your generated CreatorKit image" hidden style="display:none;width:100%;height:auto;border-radius:12px;margin:8px 0;">
+            <a id="ckImageDownload" class="ck-voice-download" hidden download="creatorkit-image.jpg">Download image</a>
+            <p class="ck-ai-status" id="ckImagePlaceholder">Your image will appear here.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="ck-voice-studio" aria-labelledby="ckVoiceHeading">
         <div class="ck-voice-heading"><div><span class="ck-home-kicker">ELEVENLABS VOICE STUDIO</span><h3 id="ckVoiceHeading">Turn words into voice. Turn audio into text.</h3><p>Browse available voices, generate voiceovers, or transcribe an audio file. Voice generation and transcription each use 2 credits.</p></div><span class="ck-voice-powered">Powered by ElevenLabs</span></div>
         <div class="ck-voice-grid">
@@ -116,6 +134,54 @@
     tab.addEventListener("click", selectPane);
     document.querySelectorAll('[data-open-tool="ai-studio"]').forEach((item) => item.addEventListener("click", selectPane));
 
+
+    const imageButton = $("#ckImageGenerate");
+    const imageStatus = $("#ckImageStatus");
+    const imagePreview = $("#ckImagePreview");
+    const imageDownload = $("#ckImageDownload");
+    const imagePlaceholder = $("#ckImagePlaceholder");
+    imageButton.addEventListener("click", async () => {
+      const prompt = $("#ckImagePrompt").value.trim();
+      if (prompt.length < 3) { imageStatus.textContent = "Pehle image ka description likho."; return; }
+      if (!window.supabase) { imageStatus.textContent = "Connection library load nahi hui. Page refresh karo."; return; }
+      if (window.CKCredits && !window.CKCredits.consume(4)) return;
+      imageButton.disabled = true;
+      imageButton.textContent = "Generating image…";
+      imageStatus.textContent = "Creating your image with Cloudflare Workers AI…";
+      imagePreview.hidden = true;
+      imagePreview.style.display = "none";
+      imageDownload.hidden = true;
+      imagePlaceholder.hidden = false;
+      try {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        const session = sessionData?.session;
+        if (sessionError || !session?.access_token) throw new Error("Please log in to CreatorKit first.");
+        const { data, error } = await client.functions.invoke("creator-ai", {
+          body: { action: "image", prompt },
+          headers: { Authorization: "Bearer " + session.access_token }
+        });
+        if (error) {
+          let detail = error.message || "Image generation failed.";
+          try { const body = await error.context?.json(); if (body?.error) detail = body.error; } catch (_) {}
+          throw new Error(detail);
+        }
+        if (!data?.image) throw new Error(data?.error || "No image returned. Please try again.");
+        const imageUrl = "data:" + (data.content_type || "image/jpeg") + ";base64," + data.image;
+        imagePreview.src = imageUrl;
+        imagePreview.hidden = false;
+        imagePreview.style.display = "block";
+        imageDownload.href = imageUrl;
+        imageDownload.hidden = false;
+        imagePlaceholder.hidden = true;
+        imageStatus.textContent = "Image ready! You can download it.";
+      } catch (error) {
+        imageStatus.textContent = error.message || "Something went wrong. Please try again.";
+      } finally {
+        imageButton.disabled = false;
+        imageButton.textContent = "Generate image · 4 credits";
+      }
+    });
 
     const voiceSelect = $("#ckVoiceSelect");
     const voiceStatus = $("#ckVoiceStatus");
