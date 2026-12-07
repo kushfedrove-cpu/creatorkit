@@ -170,3 +170,29 @@
   #panel-creator-chat .ck-chat-composer { gap:5px; padding:6px; }
   #panel-creator-chat .ck-chat-composer button, #panel-creator-chat .ck-chat-attach { flex-basis:36px; width:36px; height:36px; }
 }
+
+
+
+/* Minimal ChatGPT-like mobile chat: remove secondary copy and stop page overflow */
+@media(max-width:760px){
+  html,body{max-width:100%;overflow-x:clip!important}
+  #panel-creator-chat,#panel-creator-chat *{min-width:0;box-sizing:border-box}
+  #panel-creator-chat{width:100%;max-width:100%;overflow-x:clip}
+  #panel-creator-chat .ck-chat-pane,
+  #panel-creator-chat .ck-chat-layout,
+  #panel-creator-chat .ck-chat-main,
+  #panel-creator-chat .ck-chat-messages{width:100%;max-width:100%;min-width:0}
+  #panel-creator-chat .ck-chat-top p,
+  #panel-creator-chat .ck-chat-file-note,
+  #panel-creator-chat .ck-chat-footnote{display:none!important}
+  #panel-creator-chat .ck-chat-top{padding:5px 0 10px;margin:0 0 4px}
+  #panel-creator-chat .ck-chat-top h2{font-size:24px;margin:0}
+  #panel-creator-chat .ck-chat-welcome{padding:8px 4px 14px}
+  #panel-creator-chat .ck-chat-welcome strong{font-size:22px}
+  #panel-creator-chat .ck-chat-suggestions{margin-top:8px;gap:6px}
+  #panel-creator-chat .ck-chat-suggestions button{font-size:11px;padding:7px 10px}
+  #panel-creator-chat .ck-chat-composer{margin-top:8px}
+  #panel-creator-chat .ck-chat-message,
+  #panel-creator-chat .ck-chat-bubble{max-width:100%;overflow-wrap:anywhere}
+  #panel-creator-chat pre,#panel-creator-chat code{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+}
