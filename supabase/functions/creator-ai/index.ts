@@ -91,11 +91,11 @@ Deno.serve(async (req: Request) => {
         const f:any=attachments[0],name=String(f.name||"attachment").slice(0,160),type=String(f.type||""),data=String(f.data||"");
         if(data.length>5_600_000||!data.startsWith("data:"))return json({error:"Attachment is too large. Please use a file under 4 MB."},400);
         const parts:any[]=[{type:"input_text",text:safeMessages[lastUserIndex].content}];
-        if(type.startsWith("image/")&&/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(data)){
+        if(type.startsWith("image/")&&["data:image/png;base64,","data:image/jpeg;base64,","data:image/jpg;base64,","data:image/webp;base64,"].some(prefix=>data.startsWith(prefix))){
           parts.push({type:"input_image",image_url:data,detail:"auto"});
         }else if(type==="application/pdf"&&data.startsWith("data:application/pdf;base64,")){
           parts.push({type:"input_file",filename:name,file_data:data});
-        }else if(["text/plain","text/markdown","text/csv"].includes(type)||/\.(txt|md|csv)$/i.test(name)){
+        }else if(["text/plain","text/markdown","text/csv"].includes(type)||[".txt",".md",".csv"].some(ext=>name.toLowerCase().endsWith(ext))){
           const raw=atob(data.split(",")[1]||"");const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const text=new TextDecoder().decode(bytes).slice(0,20000);
           parts.push({type:"input_text",text:"\n\nAttached file: "+name+"\n"+text});
         }else{return json({error:"Unsupported file. Attach an image, PDF, TXT, MD or CSV file."},400);}
