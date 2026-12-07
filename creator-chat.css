@@ -117,3 +117,10 @@
   #panel-creator-chat .ck-chat-file-note{width:100%;border-radius:12px;padding:8px 10px;font-size:10px}
   #panel-creator-chat .ck-chat-footnote{font-size:9px}
 }
+
+
+/* Keep the welcome composer slightly higher and place helper notes under prompt chips */
+#panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-main{padding-bottom:34px}
+#panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-file-note{order:4;margin:10px auto 0}
+#panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-footnote{order:5;margin:6px auto 0}
+@media(max-width:760px){#panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-main{padding-bottom:18px}}
