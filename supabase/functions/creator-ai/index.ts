@@ -34,6 +34,36 @@ Deno.serve(async (req: Request) => {
     if (authError || !user) return json({ error: "Your session is invalid. Please log in again." }, 401);
 
 
+
+    if (action === "image") {
+      const prompt = String(requestBody.prompt || "").trim().slice(0, 2048);
+      if (prompt.length < 3) return json({ error: "Please enter an image prompt (at least 3 characters)." }, 400);
+      const cloudflareAccountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
+      const cloudflareApiToken = Deno.env.get("CLOUDFLARE_API_TOKEN");
+      if (!cloudflareAccountId || !cloudflareApiToken) {
+        return json({ error: "Cloudflare Workers AI secrets are missing from Supabase." }, 500);
+      }
+      const imageResponse = await fetch(
+        "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(cloudflareAccountId) + "/ai/run/@cf/black-forest-labs/flux-1-schnell",
+        {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + cloudflareApiToken,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ prompt, steps: 4 }),
+        }
+      );
+      const imageResult = await imageResponse.json();
+      if (!imageResponse.ok || imageResult?.success === false) {
+        const detail = imageResult?.errors?.[0]?.message || imageResult?.error || "Cloudflare image generation failed.";
+        return json({ error: String(detail).slice(0, 500) }, imageResponse.status === 429 ? 429 : 502);
+      }
+      const image = imageResult?.result?.image || imageResult?.image;
+      if (!image || typeof image !== "string") return json({ error: "Cloudflare did not return an image. Please try again." }, 502);
+      return json({ image, content_type: "image/jpeg" });
+    }
+
     const elevenLabsKey = Deno.env.get("ELEVENLABS_API_KEY");
     const contentType = req.headers.get("Content-Type") || "";
     const isMultipart = contentType.includes("multipart/form-data");
