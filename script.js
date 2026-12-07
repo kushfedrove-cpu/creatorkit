@@ -1910,7 +1910,7 @@ async function initCreatorKitAuth() {
   const openUpgrade = (tool) => {
     const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator',credits:'Your daily free credits'})[tool] || 'this tool';
     upgradeRoot.querySelector('#ck-upgrade-title').textContent = tool === 'credits' ? 'Daily limit reached' : 'Unlock this tool';
-    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 40 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? (document.body.dataset.ckPlan === 'premium' ? 'You have used all 200 Premium credits for today. Your credits will reset tomorrow.' : 'You have used all 40 free daily credits. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.') : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
     upgradeRoot.classList.add('is-open');
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
