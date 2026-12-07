@@ -667,7 +667,9 @@
 
     if (!formElementsExist([button, output, panel])) return;
     if (button.disabled) return;
-    if (window.CKCredits && !window.CKCredits.consume(2)) return;
+    const creditCosts = {titles:2,description:3,hashtags:1,tags:2,thumbnails:4,planner:4};
+    const creditCost = Number(config.creditCost) || creditCosts[copyKind] || 2;
+    if (window.CKCredits && !window.CKCredits.consume(creditCost)) return;
 
     const label = button.querySelector('.btn-label');
     const originalLabel = label ? label.textContent : '';
@@ -1886,6 +1888,7 @@ async function initCreatorKitAuth() {
           <ul class="ck-upgrade-features">
             <li><span class="ck-upgrade-check">✓</span> Unlock Tags and Thumbnail tools</li>
             <li><span class="ck-upgrade-check">✓</span> Access all current Pro tools</li>
+            <li><span class="ck-upgrade-check">✓</span> 100 daily credits</li>
             <li><span class="ck-upgrade-check">✓</span> 30 days of plan access after approval</li>
           </ul>
           <button type="button" class="ck-upgrade-cta" data-upgrade-plan="pro">Continue with Pro →</button>
@@ -1895,7 +1898,7 @@ async function initCreatorKitAuth() {
           <div class="ck-upgrade-price">₹499 <small>/ month</small></div>
           <ul class="ck-upgrade-features">
             <li><span class="ck-upgrade-check">✓</span> All current Pro tools</li>
-            <li><span class="ck-upgrade-check">✓</span> 200 daily credits · 2 credits per tool run</li>
+            <li><span class="ck-upgrade-check">✓</span> 200 daily credits</li>
             <li><span class="ck-upgrade-check">✓</span> Support CreatorKit’s development</li>
             <li><span class="ck-upgrade-check">✓</span> 30 days of plan access after approval</li>
           </ul>
@@ -1910,7 +1913,7 @@ async function initCreatorKitAuth() {
   const openUpgrade = (tool) => {
     const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator',credits:'Your daily free credits'})[tool] || 'this tool';
     upgradeRoot.querySelector('#ck-upgrade-title').textContent = tool === 'credits' ? 'Daily limit reached' : 'Unlock this tool';
-    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? (document.body.dataset.ckPlan === 'premium' ? 'You have used all 200 Premium credits for today. Your credits will reset tomorrow.' : 'You have used all 40 free daily credits. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.') : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? (document.body.dataset.ckPlan === 'premium' ? 'You have used all 200 Premium credits for today. Your credits will reset tomorrow.' : document.body.dataset.ckPlan === 'pro' ? 'You have used all 100 Pro credits for today. Your credits will reset tomorrow.' : 'You have used all 40 free daily credits. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.') : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
     upgradeRoot.classList.add('is-open');
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
