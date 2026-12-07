@@ -244,3 +244,37 @@ body:not(.ck-auth-locked) #privacy .container { max-width:980px; }
  #ck-account-root .ck-credit-meter,.nav-actions>.ck-credit-meter{padding:5px 7px;margin-right:3px;gap:4px}
  #ck-account-root .ck-credit-meter small,.nav-actions>.ck-credit-meter small{display:none}
 }
+
+
+/* Mobile-first workspace polish: no squeezed columns or off-screen controls */
+.studio-shell,.studio-main,.studio-sidebar,.tool-pane,.ck-home-pane,.ck-ai-pane,.ck-util-pane{min-width:0;max-width:100%}
+.tool-pane{overflow-wrap:anywhere}
+.studio-sidebar .tool-tabs{min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}
+.studio-sidebar .tool-tab{flex:0 0 auto}
+.studio-topbar{min-width:0;flex-wrap:wrap}
+.studio-breadcrumb{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .studio-section,.studio-shell,.studio-main{width:100%;max-width:100%;overflow-x:clip}
+  .studio-sidebar{width:100%;max-width:100%;overflow:hidden}
+  .studio-sidebar .tool-tabs{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;scroll-snap-type:x proximity}
+  .studio-sidebar .tool-tab{flex:0 0 auto;min-width:112px;max-width:150px;scroll-snap-align:start}
+  .studio-topbar{gap:8px;padding:10px 14px;min-height:52px}
+  .studio-language{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .tool-pane{padding:20px 14px 28px}
+  .tool-head{align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .ck-home-pane,.ck-ai-pane,.ck-util-pane{padding:22px 14px 28px}
+  .ck-home-welcome{gap:16px;padding-bottom:22px}
+  .ck-home-section-head{flex-wrap:wrap}
+  .ck-home-card{width:100%;min-width:0}
+  .ck-ai-layout,.ck-util-two,.ck-voice-grid{grid-template-columns:minmax(0,1fr)}
+  .ck-ai-form,.ck-ai-result,.ck-util-card,.ck-voice-card{min-width:0;max-width:100%}
+  .ck-util-actions,.ck-voice-actions{align-items:stretch}
+  .ck-util-actions .btn,.ck-voice-actions .btn{max-width:100%;white-space:normal}
+  .panel-card,.output-panel,.output-placeholder,.output-empty{min-width:0;max-width:100%}
+  .text-input,.ck-new-form input,.ck-new-form textarea,.ck-new-form select,.ck-ai-form input,.ck-ai-form textarea,.ck-ai-form select,.ck-util-card input,.ck-util-card textarea,.ck-util-card select{width:100%;max-width:100%;min-width:0}
+}
+@media(max-width:380px){
+  .studio-topbar{padding-inline:10px}
+  .tool-pane,.ck-home-pane,.ck-ai-pane,.ck-util-pane{padding-inline:11px}
+  .studio-sidebar .tool-tab{min-width:104px}
+}
