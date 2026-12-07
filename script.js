@@ -2374,5 +2374,17 @@ async function initCreatorKitAuth() {
   });
 }
 
+
+  // Footer scroll reveal (kept in the external script to comply with CSP).
+  (() => {
+    const footer = document.getElementById("footerScrollReveal");
+    if (!footer) return;
+    const updateFooterVisibility = () => {
+      footer.classList.toggle("is-visible", window.scrollY > 120);
+    };
+    window.addEventListener("scroll", updateFooterVisibility, { passive: true });
+    updateFooterVisibility();
+  })();
+
 initCreatorKitAuth();
 })();
