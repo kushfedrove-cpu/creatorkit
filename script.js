@@ -1909,7 +1909,7 @@ async function initCreatorKitAuth() {
   const openUpgrade = (tool) => {
     const label = ({tags:'Tags Generator',thumbnails:'Thumbnail Generator',credits:'Your daily free credits'})[tool] || 'this tool';
     upgradeRoot.querySelector('#ck-upgrade-title').textContent = tool === 'credits' ? 'Daily limit reached' : 'Unlock this tool';
-    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 200 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
+    upgradeRoot.querySelector('#ck-upgrade-description').textContent = tool === 'credits' ? 'You have used all 40 free credits for today. Upgrade your plan to continue creating, or come back tomorrow when your credits reset.' : label + ' is included with a paid plan. Choose Pro or Premium to continue.';
     upgradeRoot.classList.add('is-open');
   };
   upgradeRoot.querySelector('.ck-upgrade-close').addEventListener('click', closeUpgrade);
@@ -2014,7 +2014,7 @@ async function initCreatorKitAuth() {
       @media(max-width:640px){.ck-account-wrap{margin-left:2px;gap:5px}.ck-account-trigger-label{display:none}#ck-account-trigger{padding:6px}.ck-top-upgrade{padding:7px 9px;font-size:11px}.ck-top-credits{padding:6px 7px;font-size:10px}.ck-account-dialog{padding:18px}}
     </style>
     <div class="ck-account-wrap">
-      <button type="button" class="ck-top-upgrade" id="ck-top-upgrade">✦ Upgrade</button><span id="ck-top-credits" class="ck-top-credits">Daily credits 200</span>
+      <button type="button" class="ck-top-upgrade" id="ck-top-upgrade">✦ Upgrade</button><span id="ck-top-credits" class="ck-top-credits">Daily credits 40</span>
       <button type="button" id="ck-account-trigger" aria-expanded="false" aria-haspopup="true"><span class="ck-account-avatar" id="ck-account-avatar">U</span><span class="ck-account-trigger-label">Account</span><span aria-hidden="true">⌄</span></button>
       <div id="ck-account-menu" role="menu">
         <div class="ck-account-menu-head"><strong id="ck-account-menu-email">Your account</strong><small id="ck-account-menu-plan">Free plan</small></div>
