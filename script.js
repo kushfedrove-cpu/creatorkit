@@ -1895,6 +1895,7 @@ async function initCreatorKitAuth() {
           <div class="ck-upgrade-price">₹499 <small>/ month</small></div>
           <ul class="ck-upgrade-features">
             <li><span class="ck-upgrade-check">✓</span> All current Pro tools</li>
+            <li><span class="ck-upgrade-check">✓</span> 200 daily credits · 2 credits per tool run</li>
             <li><span class="ck-upgrade-check">✓</span> Support CreatorKit’s development</li>
             <li><span class="ck-upgrade-check">✓</span> 30 days of plan access after approval</li>
           </ul>
