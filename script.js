@@ -1762,8 +1762,31 @@ async function initCreatorKitAuth() {
   const SUPABASE_URL = 'https://bjnpqatguryhgpeizmsr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP';
 
-  if (!window.supabase) {
-    console.error('CreatorKit authentication library did not load.');
+  // Ensure the Supabase SDK is available before wiring any sign-in buttons.
+  async function ensureSupabaseLoaded() {
+    if (window.supabase) return true;
+    const sources = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    for (const src of sources) {
+      const loaded = await new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve(!!window.supabase);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+      if (loaded && window.supabase) return true;
+    }
+    return false;
+  }
+
+  if (!(await ensureSupabaseLoaded())) {
+    console.error('CreatorKit authentication library did not load from the available CDNs.');
+    const heroLabel = document.getElementById('ck-hero-cta-label');
+    if (heroLabel) heroLabel.textContent = 'Sign-in temporarily unavailable';
     return;
   }
 
