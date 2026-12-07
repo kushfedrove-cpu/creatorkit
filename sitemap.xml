@@ -5,4 +5,9 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://creatorkit-sepia.vercel.app/youtube-title-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://creatorkit-sepia.vercel.app/youtube-description-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://creatorkit-sepia.vercel.app/youtube-hashtag-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://creatorkit-sepia.vercel.app/youtube-tag-generator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://creatorkit-sepia.vercel.app/youtube-thumbnail-ideas</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
