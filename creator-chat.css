@@ -124,3 +124,16 @@
 #panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-file-note{order:4;margin:10px auto 0}
 #panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-footnote{order:5;margin:6px auto 0}
 @media(max-width:760px){#panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-main{padding-bottom:18px}}
+
+
+/* Single centered conversation column after the first message */
+#panel-creator-chat .ck-chat-layout{display:block;width:100%;max-width:900px;margin:0 auto}
+#panel-creator-chat .ck-chat-main{display:flex;flex-direction:column;width:100%;max-width:900px;min-width:0;margin:0 auto;min-height:68vh}
+#panel-creator-chat .ck-chat-top{width:100%;max-width:900px;margin:8px auto 18px}
+#panel-creator-chat .ck-chat-messages{width:100%;max-width:800px;margin:0 auto;min-width:0}
+#panel-creator-chat .ck-chat-message{width:100%;max-width:800px}
+#panel-creator-chat .ck-chat-composer,#panel-creator-chat .ck-chat-file-note,#panel-creator-chat .ck-chat-footnote,#panel-creator-chat .ck-chat-attachment{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+#ck-account-chat-history{display:flex;flex-direction:column;gap:7px}
+#ck-account-chat-history .ck-chat-history-item{display:block;width:100%;padding:11px 13px;border:1px solid #e7eaf2;border-radius:10px;background:#fbfcff;color:#46516a;text-align:left;font:600 13px inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#ck-account-chat-history .ck-chat-history-item:hover,#ck-account-chat-history .ck-chat-history-item.is-current{background:#f0f2ff;border-color:#dfe3ff;color:#4f63ca}
+@media(max-width:760px){#panel-creator-chat .ck-chat-main{min-height:65vh}#panel-creator-chat .ck-chat-messages{min-height:38vh;padding:12px 0}#panel-creator-chat .ck-chat-top{flex-direction:row;text-align:left}#panel-creator-chat .ck-chat-composer{position:sticky;bottom:8px}}
