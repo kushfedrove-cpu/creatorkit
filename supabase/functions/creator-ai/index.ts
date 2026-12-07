@@ -24,7 +24,6 @@ Deno.serve(async (req: Request) => {
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const openaiKey = Deno.env.get("OPENAI_API_KEY");
     if (!supabaseUrl || !supabaseAnonKey) return json({ error: "Supabase auth is not configured." }, 500);
-    if (!openaiKey) return json({ error: "OpenAI key is missing from Supabase Secrets." }, 500);
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authorization } },
@@ -35,6 +34,21 @@ Deno.serve(async (req: Request) => {
 
 
 
+    const contentType = req.headers.get("Content-Type") || "";
+    const isMultipart = contentType.includes("multipart/form-data");
+    let action = "";
+    let requestBody: Record<string, unknown> = {};
+    let audioFile: File | null = null;
+    if (isMultipart) {
+      const form = await req.formData();
+      action = String(form.get("action") || "");
+      const candidate = form.get("file");
+      if (candidate instanceof File) audioFile = candidate;
+      requestBody.language_code = String(form.get("language_code") || "");
+    } else {
+      requestBody = await req.json();
+      action = String(requestBody.action || "");
+    }
     if (action === "image") {
       const prompt = String(requestBody.prompt || "").trim().slice(0, 2048);
       if (prompt.length < 3) return json({ error: "Please enter an image prompt (at least 3 characters)." }, 400);
@@ -65,21 +79,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const elevenLabsKey = Deno.env.get("ELEVENLABS_API_KEY");
-    const contentType = req.headers.get("Content-Type") || "";
-    const isMultipart = contentType.includes("multipart/form-data");
-    let action = "";
-    let requestBody: Record<string, unknown> = {};
-    let audioFile: File | null = null;
-    if (isMultipart) {
-      const form = await req.formData();
-      action = String(form.get("action") || "");
-      const candidate = form.get("file");
-      if (candidate instanceof File) audioFile = candidate;
-      requestBody.language_code = String(form.get("language_code") || "");
-    } else {
-      requestBody = await req.json();
-      action = String(requestBody.action || "");
-    }
     if (["voices", "tts", "transcribe"].includes(action)) {
       if (!elevenLabsKey) return json({ error: "ElevenLabs key is missing from Supabase Secrets." }, 500);
       if (action === "voices") {
@@ -128,6 +127,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unknown voice action." }, 400);
     }
 
+    if (!openaiKey) return json({ error: "OpenAI key is missing from Supabase Secrets." }, 500);
     const body = requestBody;
     const task = String(body.task || "youtube-content");
     const topic = String(body.topic || "").trim().slice(0, 3000);
