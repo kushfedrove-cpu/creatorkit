@@ -2,6 +2,7 @@
   "use strict";
   const $ = (s, r=document) => r.querySelector(s);
   const tools = [
+    ["text-to-image","Text to Image","Create images from a text prompt","✧"],
     ["text-to-voice","Text to Voice","Generate voiceovers with ElevenLabs","◖"],
     ["youtube-chapters","YouTube Chapters","Format timestamps into chapters","☷"],
     ["thumbnail-preview","Thumbnail Preview","Preview artwork at desktop and phone size","▧"],
@@ -72,6 +73,7 @@
     // Hide legacy tabs from any other scripts and make the new workspace the default.
     document.querySelectorAll('[data-open-tool="titles"],[data-open-tool="description"],[data-open-tool="hashtags"],[data-open-tool="tags"],[data-open-tool="thumbnails"],[data-open-tool="planner"]').forEach(el=>el.removeAttribute("data-open-tool"));
     select("home");
+    wireImage();
     wireVoice();
     wireChapters();
     wireThumbnail();
@@ -83,6 +85,7 @@
 
   function panelMarkup(id,name,desc) {
     let body="";
+    if(id==="text-to-image") body='<label>Describe your image<textarea id="ckUtilImagePrompt" maxlength="2048" rows="6" placeholder="Example: A cinematic 3D gaming setup, neon blue and purple lighting, detailed, high quality…"></textarea></label><button class="btn btn-primary" id="ckUtilImageGenerate" type="button">Generate image · 4 credits</button><img id="ckUtilImagePreview" alt="Your generated CreatorKit image" hidden style="display:none;width:100%;height:auto;border-radius:12px;margin:14px 0"><a id="ckUtilImageDownload" hidden download="creatorkit-image.jpg">Download image</a><p class="ck-util-status" id="ckUtilImageStatus">One image is generated per request. Cloudflare usage limits may apply.</p>';
     if(id==="text-to-voice") body='<label>Your text<textarea id="ckUtilVoiceText" rows="8" maxlength="5000" placeholder="Paste your YouTube script here..."></textarea></label><label>ElevenLabs voice<select id="ckUtilVoiceSelect"><option value="">Load available voices first…</option></select></label><div class="ck-util-actions"><button class="btn btn-secondary" id="ckUtilLoadVoices" type="button">↻ Load voices</button><button class="btn btn-primary" id="ckUtilGenerate" type="button">Generate voiceover</button></div><audio id="ckUtilAudio" controls hidden></audio><a id="ckUtilDownload" hidden download="creatorkit-voiceover.mp3">Download MP3</a><p class="ck-util-status" id="ckUtilVoiceStatus">Uses your connected ElevenLabs API key and plan quota.</p>';
     if(id==="youtube-chapters") body='<label>Video title <input id="ckChapterTitle" placeholder="My YouTube video"></label><label>Chapters (one per line: timestamp - title)<textarea id="ckChapterInput" rows="8" placeholder="00:00 Intro&#10;01:24 First tip&#10;03:10 Final thoughts"></textarea></label><button class="btn btn-primary" id="ckMakeChapters" type="button">Format chapters</button><div class="ck-util-output" id="ckChapterOutput">Your formatted chapters will appear here.</div>';
     if(id==="thumbnail-preview") body='<label>Choose thumbnail <input id="ckThumbFile" type="file" accept="image/*"></label><div class="ck-thumb-stage" id="ckThumbStage">Upload an image to preview it.</div><p class="ck-util-status" id="ckThumbInfo">Recommended thumbnail: 1280 × 720 px (16:9).</p>';
@@ -90,13 +93,51 @@
     if(id==="comment-helper") body='<label>Viewer comment<textarea id="ckCommentText" rows="5" placeholder="Paste a viewer comment..."></textarea></label><label>Reply style<select id="ckCommentStyle"><option>Friendly</option><option>Thankful</option><option>Professional</option><option>Funny</option></select></label><button class="btn btn-primary" id="ckDraftReply" type="button">Create reply draft</button><div class="ck-util-output" id="ckReplyOutput">Your reply draft will appear here. Edit it before posting.</div><p class="ck-util-status">Draft helper only — it does not post comments to YouTube.</p>';
     if(id==="video-file-checker") body='<label>Select a video file <input id="ckVideoFile" type="file" accept="video/*"></label><div class="ck-util-output" id="ckVideoInfo">Choose a video to inspect its file details.</div><p class="ck-util-status">Checks local file metadata only; it does not upload or play the video.</p>';
     if(id==="upload-planner") body='<form id="ckPlanForm"><label>Video / idea title <input id="ckPlanTitle" required placeholder="Next Minecraft episode"></label><div class="ck-util-two"><label>Upload date <input id="ckPlanDate" type="date" required></label><label>Format <select id="ckPlanFormat"><option>Long video</option><option>Short</option><option>Live stream</option></select></label></div><label>Notes <textarea id="ckPlanNotes" rows="3" placeholder="Script, thumbnail, collaboration..."></textarea></label><button class="btn btn-primary" type="submit">Save upload plan</button></form><div class="ck-util-output" id="ckPlanList">No uploads planned yet.</div>';
-    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'. Each use costs 2 credits.</p></div><span class="tool-head-badge">2 credits / use</span></div><div class="ck-util-card">'+body+'</div>';
+    const cost=id==="text-to-image"?4:2;
+    return '<div class="tool-head"><span class="tool-head-icon tool-head-icon-blue">✦</span><div class="tool-head-copy"><h3>'+name+'</h3><p>'+desc+'. Each use costs '+cost+' credits.</p></div><span class="tool-head-badge">'+cost+' credits / use</span></div><div class="ck-util-card">'+body+'</div>';
   }
 
   function select(id) {
     document.querySelectorAll(".tool-tab").forEach(t=>{const on=t.dataset.tool===id;t.classList.toggle("is-active",on);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;});
     document.querySelectorAll(".tool-pane").forEach(p=>{const on=p.id==="panel-"+id;p.hidden=!on;p.classList.toggle("is-active",on);});
     const label=$("#activeToolName"); if(label) label.textContent=id==="home"?"Home":id==="ai-studio"?"AI Studio":(tools.find(t=>t[0]===id)?.[1]||id);
+  }
+
+  function wireImage() {
+    const button=$("#ckUtilImageGenerate"), promptInput=$("#ckUtilImagePrompt");
+    if(!button||!promptInput)return;
+    const status=$("#ckUtilImageStatus"), preview=$("#ckUtilImagePreview"), download=$("#ckUtilImageDownload");
+    const SUPABASE_URL="https://bjnpqatguryhgpeizmsr.supabase.co";
+    const SUPABASE_KEY="sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
+    button.addEventListener("click",async()=>{
+      const prompt=promptInput.value.trim();
+      if(prompt.length<3){status.textContent="Pehle image ka description likho.";return;}
+      if(!window.supabase){status.textContent="Connection library load nahi hui. Page refresh karo.";return;}
+      button.disabled=true;button.textContent="Generating image…";status.textContent="Creating your image with Cloudflare Workers AI…";
+      preview.hidden=true;preview.style.display="none";download.hidden=true;
+      try{
+        const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+        const {data:sessionData,error:sessionError}=await client.auth.getSession();
+        const session=sessionData?.session;
+        if(sessionError||!session?.access_token)throw new Error("Please log in to CreatorKit first.");
+        const {data,error}=await client.functions.invoke("creator-ai",{
+          body:{action:"image",prompt},
+          headers:{Authorization:"Bearer "+session.access_token}
+        });
+        if(error){
+          let detail=error.message||"Image generation failed.";
+          try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}
+          throw new Error(detail);
+        }
+        if(!data?.image)throw new Error(data?.error||"No image returned. Please try again.");
+        if(window.CKCredits&&!window.CKCredits.consume(4))throw new Error("Image generated, but you don't have enough credits to use this result.");
+        const imageUrl="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;
+        preview.src=imageUrl;preview.hidden=false;preview.style.display="block";
+        download.href=imageUrl;download.hidden=false;
+        status.textContent="Image ready! You can download it.";
+      }catch(error){status.textContent=error.message||"Something went wrong. Please try again.";}
+      finally{button.disabled=false;button.textContent="Generate image · 4 credits";}
+    });
   }
 
   function wireVoice() {
