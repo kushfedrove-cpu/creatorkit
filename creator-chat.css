@@ -92,3 +92,28 @@
 #panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-top #ckChatNew{position:absolute;right:0;top:0}
 #panel-creator-chat .ck-chat-layout:has(.ck-chat-welcome) .ck-chat-welcome{padding:8px 8px 18px}
 }
+
+/* Polished upload guidance and AI safety note */
+#panel-creator-chat .ck-chat-file-note{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:fit-content;max-width:min(100%,760px);margin:10px auto 0;
+  padding:7px 13px;border:1px solid #e7eaf4;border-radius:999px;
+  background:#f8f9ff;color:#68748d;font-size:11px;line-height:1.5;
+  text-align:center;
+}
+#panel-creator-chat .ck-chat-file-note:before{
+  content:"＋";display:inline-grid;place-items:center;flex:0 0 17px;
+  width:17px;height:17px;border-radius:50%;background:#e9edff;
+  color:#6577d7;font-size:13px;font-weight:700;
+}
+#panel-creator-chat .ck-chat-footnote{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin:8px auto 0;color:#929bad;font-size:10px;line-height:1.5;
+}
+#panel-creator-chat .ck-chat-footnote:before{
+  content:"ⓘ";color:#8b97b2;font-size:12px;
+}
+@media(max-width:640px){
+  #panel-creator-chat .ck-chat-file-note{width:100%;border-radius:12px;padding:8px 10px;font-size:10px}
+  #panel-creator-chat .ck-chat-footnote{font-size:9px}
+}
