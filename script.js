@@ -2274,6 +2274,7 @@ async function initCreatorKitAuth() {
 
   function updateSession(session) {
     currentSession = session;
+    window.dispatchEvent(new CustomEvent('ck:session', { detail: { session } }));
     const heroCtaLabel = document.getElementById('ck-hero-cta-label');
     if (heroCtaLabel) heroCtaLabel.textContent = session ? 'Start Creating' : 'Sign In & Start Creating';
     refreshPlanAccess().catch((error) => console.error('Could not load CreatorKit plan:', error));
