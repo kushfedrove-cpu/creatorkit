@@ -5882,3 +5882,36 @@ html body #studio .output-body h4 {
   .studio-topbar { padding-inline: 10px; }
   .local-badge { display: none; }
 }
+
+
+
+/* Mobile: simplify the workspace and prevent the whole page drifting sideways */
+@media (max-width: 760px) {
+  html, body { width:100%; max-width:100%; overflow-x:clip !important; }
+  body, #main, main, section, .site-background { min-width:0; }
+  *, *::before, *::after { box-sizing:border-box; }
+  img, video, canvas, svg { max-width:100%; }
+  .container, .container-wide { width:calc(100% - 24px) !important; max-width:100% !important; margin-left:auto; margin-right:auto; }
+  .hero-visual, .hero-trust { display:none !important; }
+  .hero { padding-top:28px; padding-bottom:28px; }
+  .hero-grid { display:block; min-width:0; }
+  .hero-lead { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; }
+  .studio-section > .container-wide { width:100% !important; padding-inline:10px; }
+  .studio-section .section-heading-split > p { display:none !important; }
+  .studio-section .section-heading-split { margin-bottom:14px; }
+  .studio-section .section-heading-split h2 { font-size:27px; }
+  .studio-shell, .studio-main, .tool-panes, .tool-pane, .tool-layout,
+  .panel-card, .input-panel, .output-panel { width:100%; max-width:100%; min-width:0 !important; }
+  .studio-shell { overflow:hidden !important; }
+  .tool-head-copy p, .panel-card-note, .field-hint, .form-footnote,
+  .studio-topbar .local-badge { display:none !important; }
+  .tool-head { margin-bottom:12px; }
+  .tool-head-copy h3 { font-size:18px; }
+  .tool-tabs { max-width:100%; }
+  .tool-tab { max-width:calc(100vw - 36px); }
+  .tool-panes { padding:10px !important; }
+  .panel-card, .input-panel, .output-panel { padding:12px !important; }
+  .field-bottom { justify-content:flex-end; }
+  .field-bottom .char-count { font-size:10px; }
+  .footer-scroll-reveal { display:none !important; }
+}
