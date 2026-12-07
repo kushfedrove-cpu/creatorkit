@@ -2051,6 +2051,7 @@ async function initCreatorKitAuth() {
         <button type="button" data-account-view="plan">♛ My Plan</button>
         <button type="button" data-account-view="settings">⚙ Settings</button>
         <button type="button" data-account-view="history">▤ Payment History</button>
+        <button type="button" data-account-view="chats">✦ Your chats</button>
         <button type="button" class="ck-account-logout" id="ck-account-logout">↪ Log Out</button>
       </div>
     </div>
@@ -2083,6 +2084,10 @@ async function initCreatorKitAuth() {
           <h3>Payment History</h3>
           <div class="ck-account-history" id="ck-account-history"><p class="ck-account-muted">Select Payment History to load your requests.</p></div>
         </div>
+        <div class="ck-account-section" data-account-panel="chats">
+          <h3>Your chats</h3>
+          <div id="ck-account-chat-history" class="ck-account-history"><p class="ck-account-muted">Your saved AI chats will appear here.</p></div>
+        </div>
       </section>
     </div>
   `;
@@ -2114,12 +2119,13 @@ async function initCreatorKitAuth() {
     accountMenu.classList.remove('is-open');
     accountTrigger.setAttribute('aria-expanded', 'false');
     accountRoot.querySelectorAll('[data-account-panel]').forEach((panel) => { panel.hidden = panel.dataset.accountPanel !== view; });
-    accountRoot.querySelector('#ck-account-title').textContent = ({status:'Account Status',plan:'My Plan',settings:'Account Settings',history:'Payment History'})[view] || 'Your Account';
+    accountRoot.querySelector('#ck-account-title').textContent = ({status:'Account Status',plan:'My Plan',settings:'Account Settings',history:'Payment History',chats:'Your chats'})[view] || 'Your Account';
     accountOverlay.classList.add('is-open');
     accountRoot.querySelector('#ck-account-email').textContent = currentSession?.user?.email || '—';
     accountRoot.querySelector('#ck-account-email-setting').value = currentSession?.user?.email || '';
     accountRoot.querySelector('#ck-account-plan').textContent = isCreatorKitAdmin ? 'Admin' : currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1);
     accountRoot.querySelector('#ck-account-expiry').textContent = currentSubscriptionExpires ? new Date(currentSubscriptionExpires).toLocaleDateString() : (isCreatorKitAdmin ? 'Admin access' : 'No expiry');
+    if (view === 'chats') { window.dispatchEvent(new Event('ck:show-chat-history')); }
     if (view === 'history') {
       const history = accountRoot.querySelector('#ck-account-history');
       history.textContent = 'Loading payment history…';
