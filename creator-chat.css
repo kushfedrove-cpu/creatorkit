@@ -35,3 +35,33 @@
   .ck-chat-top p{max-width:220px}
   .ck-chat-top #ckChatNew{min-height:32px;font-size:10px}
 }
+
+
+/* ChatGPT-style centered start screen and focused conversation column */
+.ck-chat-pane{max-width:1180px;width:100%;min-height:72vh;margin:0 auto;padding:clamp(12px,2.5vw,28px)}
+.ck-chat-top{position:relative;justify-content:center;text-align:center;margin:10px 0 18px}
+.ck-chat-top>div{max-width:620px}
+.ck-chat-top h2{font-size:clamp(28px,4vw,38px)}
+.ck-chat-top #ckChatNew{position:absolute;right:0;top:0}
+.ck-chat-layout{grid-template-columns:190px minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.ck-chat-main{display:flex;flex-direction:column;min-height:68vh;min-width:0}
+.ck-chat-suggestions{justify-content:center;max-width:760px;width:100%;margin:0 auto 14px}
+.ck-chat-messages{flex:1;width:100%;max-width:800px;min-height:300px;max-height:none;margin:0 auto;justify-content:flex-start}
+.ck-chat-welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;margin:0 auto}
+.ck-chat-composer{width:100%;max-width:760px;margin:0 auto}
+.ck-chat-attachment,.ck-chat-file-note,.ck-chat-footnote{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.ck-chat-message{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.ck-chat-approval{max-width:760px;width:calc(100% - 42px);margin-left:max(0px,calc((100% - 760px)/2))}
+@media(max-width:760px){
+  .ck-chat-pane{min-height:70vh;padding:10px 8px}
+  .ck-chat-top{justify-content:flex-start;text-align:left;padding-right:0}
+  .ck-chat-top>div{max-width:none}
+  .ck-chat-top #ckChatNew{position:static;margin-left:auto}
+  .ck-chat-layout{gap:10px}
+  .ck-chat-main{min-height:65vh}
+  .ck-chat-messages{min-height:36vh;max-height:none}
+  .ck-chat-welcome{min-height:32vh}
+  .ck-chat-suggestions{justify-content:center}
+  .ck-chat-composer{position:sticky;bottom:8px}
+  .ck-chat-approval{width:100%;margin-left:0}
+}
