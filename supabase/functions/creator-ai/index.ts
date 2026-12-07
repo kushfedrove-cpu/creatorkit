@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
         const f:any=attachments[0],name=String(f.name||"attachment").slice(0,160),type=String(f.type||""),data=String(f.data||"");
         if(data.length>5_600_000||!data.startsWith("data:"))return json({error:"Attachment is too large. Please use a file under 4 MB."},400);
         const parts:any[]=[{type:"input_text",text:safeMessages[lastUserIndex].content}];
-        if(type.startsWith("image/")&&/^data:image\\/(png|jpeg|jpg|webp|gif);base64,/i.test(data)){
+        if(type.startsWith("image/")&&/^data:image\\/(png|jpeg|jpg|webp);base64,/i.test(data)){
           parts.push({type:"input_image",image_url:data,detail:"auto"});
         }else if(type==="application/pdf"&&data.startsWith("data:application/pdf;base64,")){
           parts.push({type:"input_file",filename:name,file_data:data});
