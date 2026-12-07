@@ -2180,6 +2180,17 @@ async function initCreatorKitAuth() {
   function closeAuth() { root.classList.remove('is-open'); }
 
   document.getElementById('ck-login-open')?.addEventListener('click', () => openAuth(false));
+  // Handle the hero CTA directly so it never depends on delegated tool-link clicks.
+  document.getElementById('ck-hero-cta')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (!currentSession) {
+      pendingToolAction = true;
+      openAuth(false);
+      return;
+    }
+    switchTool('titles');
+    document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' });
+  });
   document.getElementById('ck-signup-open')?.addEventListener('click', () => openAuth(true));
   root.querySelector('#ck-auth-close').addEventListener('click', closeAuth);
   root.addEventListener('click', (event) => { if (event.target === root) closeAuth(); });
