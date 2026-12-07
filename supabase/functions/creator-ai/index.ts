@@ -51,6 +51,7 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "image") {
       const prompt = String(requestBody.prompt || "").trim().slice(0, 2048);
+      const steps = Math.max(4, Math.min(8, Number(requestBody.steps) || 4));
       if (prompt.length < 3) return json({ error: "Please enter an image prompt (at least 3 characters)." }, 400);
       const cloudflareAccountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
       const cloudflareApiToken = Deno.env.get("CLOUDFLARE_API_TOKEN");
@@ -65,7 +66,7 @@ Deno.serve(async (req: Request) => {
             "Authorization": "Bearer " + cloudflareApiToken,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ prompt, steps: 4 }),
+          body: JSON.stringify({ prompt, steps }),
         }
       );
       const imageResult = await imageResponse.json();
