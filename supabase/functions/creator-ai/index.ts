@@ -84,7 +84,24 @@ Deno.serve(async (req: Request) => {
         {type:"function",name:"generate_image",description:"Generate an image when the user explicitly asks for a picture, illustration, artwork or image. Do not use for ordinary questions.",parameters:{type:"object",properties:{prompt:{type:"string",description:"Detailed visual prompt for image generation."}},required:["prompt"],additionalProperties:false},strict:true},
         {type:"function",name:"generate_youtube_content",description:"Create YouTube titles, descriptions, full scripts, Shorts scripts, hashtags, tags, video ideas or a growth plan when requested.",parameters:{type:"object",properties:{task:{type:"string",enum:["titles","description","script","shorts","hashtags","tags","ideas","growth"]},topic:{type:"string"},audience:{type:"string"},language:{type:"string",enum:["Hinglish","Hindi","English"]},tone:{type:"string",enum:["Engaging","Funny","Educational","Professional","Storytelling"]}},required:["task","topic","audience","language","tone"],additionalProperties:false},strict:true}
       ];
-      const ar=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+openaiKey,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6-luna",instructions:"You are CreatorKit AI, a friendly creator assistant. Reply naturally in the user's language, especially Hinglish, Hindi or English. Answer normal questions directly. You can generate images and YouTube content with available tools. Only call a tool when clearly requested. Never claim a tool ran unless it did. Ask one concise question if unclear. Credit-using actions require user approval.",input:safeMessages,tools,tool_choice:"auto",max_output_tokens:900})});
+      const attachments=Array.isArray(requestBody.attachments)?requestBody.attachments.slice(0,1):[];
+      const lastUserIndex=safeMessages.map((m:any)=>m.role).lastIndexOf("user");
+      const aiMessages:any[]=safeMessages.map((m:any)=>({role:m.role,content:m.content}));
+      if(attachments.length&&lastUserIndex>=0){
+        const f:any=attachments[0],name=String(f.name||"attachment").slice(0,160),type=String(f.type||""),data=String(f.data||"");
+        if(data.length>5_600_000||!data.startsWith("data:"))return json({error:"Attachment is too large. Please use a file under 4 MB."},400);
+        const parts:any[]=[{type:"input_text",text:safeMessages[lastUserIndex].content}];
+        if(type.startsWith("image/")&&/^data:image\\/(png|jpeg|jpg|webp|gif);base64,/i.test(data)){
+          parts.push({type:"input_image",image_url:data,detail:"auto"});
+        }else if(type==="application/pdf"&&data.startsWith("data:application/pdf;base64,")){
+          parts.push({type:"input_file",filename:name,file_data:data});
+        }else if(["text/plain","text/markdown","text/csv"].includes(type)||/\\.(txt|md|csv)$/i.test(name)){
+          const raw=atob(data.split(",")[1]||"");const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const text=new TextDecoder().decode(bytes).slice(0,20000);
+          parts.push({type:"input_text",text:"\n\nAttached file: "+name+"\n"+text});
+        }else{return json({error:"Unsupported file. Attach an image, PDF, TXT, MD or CSV file."},400);}
+        aiMessages[lastUserIndex]={role:"user",content:parts};
+      }
+      const ar=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+openaiKey,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6-luna",instructions:"You are CreatorKit AI, a friendly creator assistant. Reply naturally in the user's language, especially Hinglish, Hindi or English. Answer normal questions directly. Carefully analyze any attached image, PDF or text file and use it as context. You can generate images and YouTube content with available tools. Only call a tool when clearly requested. Never claim a tool ran unless it did. Ask one concise question if unclear. Credit-using actions require user approval.",input:aiMessages,tools,tool_choice:"auto",max_output_tokens:900})});
       const agent=await ar.json();if(!ar.ok)return json({error:agent?.error?.message||"CreatorKit AI could not respond."},502);
       const call=(agent.output||[]).find((x:any)=>x.type==="function_call");
       if(call){let args:any={};try{args=JSON.parse(call.arguments||"{}");}catch(_){return json({error:"AI returned an invalid tool request."},502);}
