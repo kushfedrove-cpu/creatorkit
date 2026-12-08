@@ -280,3 +280,5 @@
   body:has(#panel-creator-chat) .studio-sidebar .tool-tabs{display:flex!important}
   body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-pane{background:#000!important;color:#fff!important}
 }
+
+@media(min-width:761px){body:has(#panel-creator-chat) #panel-creator-chat[hidden]{display:none!important}}
