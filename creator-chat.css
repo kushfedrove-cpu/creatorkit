@@ -638,3 +638,15 @@ body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-bubble p{color:#20212
 body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-user .ck-chat-bubble{background:#e9e9eb!important;color:#202123!important}
 body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-assistant .ck-chat-bubble{background:#f4f4f4!important;color:#202123!important}
 @media(max-width:760px){#ck-account-root{top:8px!important;right:10px!important}#ck-account-root .ck-top-credits{display:none!important}}
+
+
+/* CreatorKit identity for AI replies */
+#panel-creator-chat .ck-chat-message.is-assistant .ck-chat-avatar{
+  display:grid!important;place-items:center!important;
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  border-radius:11px!important;background:#6d5dfc!important;color:#fff!important;
+  font-size:11px!important;font-weight:900!important;letter-spacing:-.6px!important;
+  box-shadow:0 3px 10px rgba(109,93,252,.22)!important;
+}
+#ck-account-root{position:fixed!important;top:12px!important;right:18px!important;z-index:1000005!important;display:block!important;width:max-content!important;height:auto!important;overflow:visible!important}
+#ck-account-root .ck-account-wrap{display:flex!important;visibility:visible!important;opacity:1!important}
