@@ -41,13 +41,14 @@
     const homePanel = document.createElement('section');
     homePanel.className = 'tool-pane ck-home-pane is-active'; homePanel.id = 'panel-home';
     homePanel.setAttribute('role','tabpanel'); homePanel.setAttribute('aria-labelledby','tab-home');
-    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">'+credits+'</strong><span>daily credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p id="ckHomeCreditCopy">'+DAILY_CREDITS+' daily credits. Tool costs vary by complexity.</p></div><span>13 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
+    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">'+credits+'</strong><span>daily credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p id="ckHomeCreditCopy">'+DAILY_CREDITS+' daily credits. Tool costs vary by complexity.</p></div><span>14 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
     panes.prepend(homePanel);
     const homeGrid = $('#ckHomeGrid');
     const homeTools = [
       ['titles','Titles','Write clickable YouTube titles','✎'],['description','Description','Create a ready-to-edit description','▤'],
       ['hashtags','Hashtags','Find relevant hashtags','＃'],['tags','Tags','Build searchable video tags','⌗'],
       ['thumbnails','Thumbnails','Explore thumbnail concepts','▧'],['planner','Content Planner','Organize your upload ideas','▦'],
+      ['ai-studio','AI Studio','Create titles, scripts, voiceovers and more','✦'],
       ...TOOLS.map(([id,name,desc]) => [id,name,desc,'✦'])
     ];
     homeTools.forEach(([id,name,desc,mark]) => {
