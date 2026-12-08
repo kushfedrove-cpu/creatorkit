@@ -110,7 +110,7 @@
         if(error){let detail=error.message||"Image generation failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
         if(!data?.image)throw new Error(data?.error||"No image returned.");
         charge(4);
-        const img=document.createElement("img");img.alt="Generated YouTube thumbnail";img.src="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;img.style.cssText="display:block;width:100%;height:auto;border-radius:12px;margin:12px 0";
+        const img=document.createElement("img");img.alt="Generated YouTube thumbnail";img.src="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;img.style.cssText="display:block;width:100%;max-width:640px;aspect-ratio:16/9;height:auto;object-fit:contain;border-radius:12px;margin:12px auto";
         const a=document.createElement("a");a.href=img.src;a.download="creatorkit-thumbnail.jpg";a.textContent="Download thumbnail";a.className="btn btn-secondary";
         result.append(img,a);feedback.textContent="Thumbnail generated! You can download it.";
       }else if(id==="auto-subtitles"){
