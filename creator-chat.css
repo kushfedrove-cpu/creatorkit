@@ -196,3 +196,17 @@
   #panel-creator-chat .ck-chat-bubble{max-width:100%;overflow-wrap:anywhere}
   #panel-creator-chat pre,#panel-creator-chat code{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+
+/* Six creator tools shown on the signed-in AI home screen */
+.ck-chat-home-tools{margin:18px 0 20px}
+.ck-chat-home-tools-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.ck-chat-home-tools-head strong{font-size:14px;color:#273451}
+.ck-chat-home-tools-head span{font-size:11px;color:#8993a8}
+.ck-chat-home-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ck-chat-home-tools-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:13px;border:1px solid #e3e8f2;border-radius:14px;background:#fff;color:#34415f;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+.ck-chat-home-tools-grid button:hover{border-color:#aab7f4;transform:translateY(-2px);box-shadow:0 8px 22px rgba(45,60,110,.07)}
+.ck-chat-home-tools-grid button>span{font-size:20px}
+.ck-chat-home-tools-grid button b{font-size:12px;line-height:1.3}
+.ck-chat-home-tools-grid button small{font-size:10px;line-height:1.35;color:#8993a8}
+@media(max-width:640px){.ck-chat-home-tools{margin:12px 0 14px}.ck-chat-home-tools-head{align-items:flex-start;flex-direction:column;gap:3px}.ck-chat-home-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ck-chat-home-tools-grid button{padding:11px}.ck-chat-home-tools-grid button b{font-size:11px}}
