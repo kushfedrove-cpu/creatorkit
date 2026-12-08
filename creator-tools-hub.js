@@ -24,8 +24,6 @@
       panes.append(panel);
       tab.addEventListener("click",()=>activate(t.id));
     });
-    const voice=$("#panel-ai-studio .ck-voice-studio");
-    if(voice){$("#panel-voice-studio .ck-feature-pane-body").replaceWith(voice);voice.classList.add("ck-voice-studio-in-feature");}
     document.addEventListener("click",e=>{
       const link=e.target.closest('[data-open-tool]');
       if(link){const id=link.dataset.openTool;if(tools.some(t=>t.id===id)){e.preventDefault();activate(id);$("#studio")?.scrollIntoView({behavior:"smooth",block:"start"});}}
@@ -43,6 +41,7 @@
       const note=b.closest(".ck-feature-pane")?.querySelector(".ck-feature-feedback");
       if(note)note.textContent="This interface is ready. The next step is connecting its AI processing service; no credits were used.";
     });
+    document.addEventListener("click",e=>{if(!e.target.closest("[data-ck-open-voice]"))return;activate("ai-studio");document.querySelector("#panel-ai-studio .ck-voice-studio")?.scrollIntoView({behavior:"smooth",block:"start"});});
   }
   function panelMarkup(t){
     let form="";
@@ -51,7 +50,7 @@
     if(t.kind==="growth")form='<label>Channel or niche<input placeholder="Example: Minecraft gaming in Hinglish"></label><label>Main goal<select><option>Grow views and reach</option><option>Improve click-through rate</option><option>Build a consistent upload plan</option></select></label><label>What do you need?<select><option>7-day channel growth plan</option><option>Video ideas and SEO</option><option>Content strategy</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare growth brief</button>';
     if(t.kind==="script")form='<label>Paste your video script<textarea rows="5" placeholder="Paste your script or describe your video idea..."></textarea></label><label>Video format<select><option>YouTube long video</option><option>YouTube Shorts</option><option>Instagram Reel</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Create scene plan</button>';
     if(t.kind==="image")form='<label>Upload an image<input type="file" accept="image/png,image/jpeg,image/webp"></label><label>Describe the edit<textarea rows="4" placeholder="Example: Remove the background but keep the person exactly unchanged."></textarea></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare edit request</button>';
-    if(t.kind==="voice")form='<div class="ck-feature-existing-note"><strong>Your voice tools are already available.</strong><p>Use the controls below to generate a voiceover or transcribe audio.</p></div>';
+    if(t.kind==="voice")form='<div class="ck-feature-existing-note"><strong>Your voice tools are already available in AI Studio.</strong><p>Open the existing voice workspace for text-to-speech and speech-to-text.</p><button class="btn btn-primary" type="button" data-ck-open-voice>Open Voice Studio</button></div>';
     return '<div class="ck-feature-intro"><span class="ck-home-kicker">CREATORKIT CREATOR TOOLS</span><h2>'+t.name+'</h2><p>'+t.desc+'</p></div><div class="ck-feature-card"><div class="ck-feature-card-head"><span class="ck-feature-icon">'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.sub+'</small></div></div><div class="ck-feature-pane-body">'+form+'</div><p class="ck-feature-status">'+t.state+'</p><p class="ck-feature-feedback" role="status" aria-live="polite"></p></div>';
   }
   function activate(id){
