@@ -12,6 +12,7 @@
   function init(){
     const nav=$("#toolTabs"),panes=$(".tool-panes");
     if(!nav||!panes||$("#tab-voice-studio"))return;
+    const section=document.createElement("span");section.className="nav-section-label nav-section-label-spaced ck-new-tools-heading";section.textContent="AI Creator Studio";nav.append(section);
     tools.forEach(t=>{
       const tab=document.createElement("button");
       tab.type="button";tab.className="tool-tab ck-new-tool-tab";tab.id="tab-"+t.id;tab.dataset.tool=t.id;
