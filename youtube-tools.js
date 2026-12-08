@@ -45,11 +45,12 @@
     panes.prepend(homePanel);
     const homeGrid = $('#ckHomeGrid');
     const homeTools = [
+      ['ai-design-studio','AI Design Studio','Design with AI, layers, text and effects','🎨'],
       ['titles','Titles','Write clickable YouTube titles','✎'],['description','Description','Create a ready-to-edit description','▤'],
       ['hashtags','Hashtags','Find relevant hashtags','＃'],['tags','Tags','Build searchable video tags','⌗'],
       ['thumbnails','Thumbnails','Explore thumbnail concepts','▧'],['planner','Content Planner','Organize your upload ideas','▦'],
       ['ai-studio','AI Studio','Create titles, scripts, voiceovers and more','✦'],
-      ['ai-design-studio','AI Design Studio','Design with AI, layers, text and effects','🎨'],
+      
       ...TOOLS.map(([id,name,desc]) => [id,name,desc,'✦'])
     ];
     homeTools.forEach(([id,name,desc,mark]) => {
