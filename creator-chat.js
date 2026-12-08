@@ -21,10 +21,10 @@
     const menu=document.createElement("button");menu.type="button";menu.id="ckChatMobileMenu";menu.className="ck-chat-mobile-menu";menu.setAttribute("aria-label","Open sidebar");menu.textContent="⋯";
     const brand=document.createElement("strong");brand.className="ck-chat-mobile-brand";brand.textContent="CreatorKit";
     topbar.append(brand,menu);
-    menu.addEventListener("click",()=>document.body.classList.toggle("ck-chat-sidebar-open"));
-    const closeOnOutside=e=>{if(document.body.classList.contains("ck-chat-sidebar-open")&&!sidebar.contains(e.target)&&!menu.contains(e.target))document.body.classList.remove("ck-chat-sidebar-open");};
+    menu.addEventListener("click",()=>{document.body.classList.toggle("ck-chat-sidebar-open");document.body.classList.toggle("ck-mobile-tools-open");});
+    const closeOnOutside=e=>{if((document.body.classList.contains("ck-chat-sidebar-open")||document.body.classList.contains("ck-mobile-tools-open"))&&!sidebar.contains(e.target)&&!menu.contains(e.target)){document.body.classList.remove("ck-chat-sidebar-open","ck-mobile-tools-open");}};
     document.addEventListener("click",closeOnOutside);
-    sidebar.addEventListener("click",e=>{if(e.target.closest(".tool-tab"))document.body.classList.remove("ck-chat-sidebar-open");});
+    sidebar.addEventListener("click",e=>{if(e.target.closest(".tool-tab"))document.body.classList.remove("ck-chat-sidebar-open","ck-mobile-tools-open");});
   }
   function newChatFn(){const b=document.querySelector("#ckChatNew");if(b)b.click();}
   function init(){
