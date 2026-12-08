@@ -9,3 +9,7 @@
 #studio .studio-sidebar .ck-new-tool-tab .tool-tab-text strong{font-size:12px;}
 #studio .studio-sidebar .ck-new-tool-tab .tool-tab-text small{font-size:10px;}
 @media(max-width:760px){#studio .studio-sidebar .tool-tabs{max-height:none;overflow:visible;padding-bottom:20px;}#studio .studio-sidebar .ck-new-tool-tab{min-height:54px;}}
+
+/* Keep the generated thumbnail preview wrapper compact and centered. */
+#panel-thumbnail-creator .ck-feature-result{width:100%;max-width:640px;min-height:0;margin:12px auto 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+#panel-thumbnail-creator .ck-feature-result img{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;}
