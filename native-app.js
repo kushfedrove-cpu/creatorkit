@@ -1,7 +1,13 @@
 (() => {
   "use strict";
   const capacitor = window.Capacitor;
-  if (!capacitor || typeof capacitor.isNativePlatform !== "function" || !capacitor.isNativePlatform()) return;
+  const nativeRuntime = !!(
+    (capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform()) ||
+    window.location.protocol === "capacitor:" ||
+    window.location.protocol === "file:" ||
+    (window.location.hostname === "localhost" && !!window.Capacitor)
+  );
+  if (!nativeRuntime) return;
 
   document.documentElement.classList.add("ck-native-app");
   document.body.classList.add("ck-native-app");
