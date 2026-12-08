@@ -56,7 +56,7 @@
     const grid=$("#ckHomeGrid");
     if (grid) {
       grid.innerHTML="";
-      const cards=[["ai-studio","AI Studio","All your AI creation tools in one place","✦"],...tools];
+      const cards=[["ai-studio","AI Studio","All your AI creation tools in one place","✦"],...tools,["voice-studio","AI Voice Studio","Text to speech · Speech to text","🎙"],["thumbnail-creator","Thumbnail Creator","AI thumbnail concepts","🖼"],["auto-subtitles","Auto Subtitle Generator","Video and audio captions","💬"],["channel-growth","Channel Growth Assistant","Ideas · SEO · Strategy","📈"],["script-video","Script to Video Planner","Scenes · Storyboard","🎬"],["image-editor","AI Image Editor","Edit · Enhance images","✨"]];
       cards.forEach(([id,name,desc,mark])=>{
         const b=document.createElement("button"); b.type="button"; b.className="ck-home-card"; b.dataset.openTool=id;
         b.innerHTML=icon(mark)+'<span class="ck-home-card-copy"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-home-card-arrow">↗</span>';
@@ -66,7 +66,7 @@
     const homeIntro=$(".ck-home-welcome");
     if(homeIntro) homeIntro.innerHTML='<div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>Your YouTube creator desk.</h2><p>AI creation lives in AI Studio. Use these focused tools to prepare, publish and manage your channel.</p></div>';
     const homeHead=$(".ck-home-section-head");
-    if(homeHead) homeHead.innerHTML='<div><h3>Creator tools</h3><p>Practical utilities for your YouTube workflow.</p></div><span>8 TOOLS</span>';
+    if(homeHead) homeHead.innerHTML='<div><h3>Creator tools</h3><p>Practical utilities for your YouTube workflow.</p></div><span>14 TOOLS</span>';
     const tip=$(".ck-home-tip");
     if(tip) tip.innerHTML='<span>✦</span><div><strong>Quick tip</strong><p>Use AI Studio to create your content, then use the Creator Tools to prepare and publish it.</p></div>';
 
