@@ -153,3 +153,101 @@ body.ck-native-app { overflow-x: hidden; }
   .ck-native-app #panel-creator-chat { padding-inline: 11px !important; }
   .ck-native-app .ck-chat-top h2 { font-size: 21px; }
 }
+
+
+/* ChatGPT-inspired dark native conversation screen. Android only. */
+html.ck-native-app, body.ck-native-app,
+.ck-native-app #studio,
+.ck-native-app #studio .studio-shell,
+.ck-native-app #studio .studio-main,
+.ck-native-app #studio .tool-panes,
+.ck-native-app #panel-creator-chat {
+  background: #000 !important;
+  color: #f5f5f5 !important;
+}
+.ck-native-app .site-header {
+  background: rgba(0,0,0,.96) !important;
+  border-bottom: 1px solid #242424 !important;
+  box-shadow: none !important;
+}
+.ck-native-app .brand-name,
+.ck-native-app .nav-shell,
+.ck-native-app .nav-actions { color: #f5f5f5 !important; }
+.ck-native-app #panel-creator-chat {
+  min-height: calc(100dvh - 58px) !important;
+  padding: 10px 14px calc(104px + env(safe-area-inset-bottom)) !important;
+}
+.ck-native-app .ck-chat-top { display: none !important; }
+.ck-native-app .ck-chat-main {
+  min-height: calc(100dvh - 76px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+}
+.ck-native-app .ck-chat-messages {
+  flex: 1 1 auto !important;
+  min-height: 28vh !important;
+  color: #f5f5f5 !important;
+  padding: 18px 2px 22px !important;
+}
+.ck-native-app .ck-chat-bubble {
+  background: #242424 !important;
+  color: #f5f5f5 !important;
+  border-color: #383838 !important;
+  box-shadow: none !important;
+}
+.ck-native-app .ck-chat-suggestions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 0 12px !important;
+  overflow-x: auto;
+}
+.ck-native-app .ck-chat-suggestions button {
+  flex: 0 0 auto;
+  background: #171717 !important;
+  color: #e8e8e8 !important;
+  border: 1px solid #383838 !important;
+  border-radius: 18px !important;
+}
+.ck-native-app .ck-chat-composer {
+  position: fixed !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  width: auto !important;
+  max-width: 790px !important;
+  margin: 0 auto !important;
+  padding: 9px 10px !important;
+  background: #292929 !important;
+  border: 1px solid #444 !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+.ck-native-app .ck-chat-composer textarea,
+.ck-native-app .ck-chat-composer input {
+  color: #fff !important;
+  background: transparent !important;
+}
+.ck-native-app .ck-chat-composer textarea::placeholder,
+.ck-native-app .ck-chat-composer input::placeholder {
+  color: #aaa !important;
+}
+.ck-native-app .ck-chat-composer button {
+  border-radius: 50% !important;
+}
+.ck-native-app .ck-chat-footnote,
+.ck-native-app .ck-chat-file-note { display: none !important; }
+.ck-native-app .ck-chat-approval {
+  background: #202020 !important;
+  color: #fff !important;
+  border-color: #444 !important;
+}
+.ck-native-app .ck-chat-empty,
+.ck-native-app .ck-chat-main p { color: #c8c8c8 !important; }
+.ck-native-app .nav-actions .ck-top-upgrade,
+.ck-native-app .nav-actions .ck-account-wrap button {
+  background: #242424 !important;
+  color: #f5f5f5 !important;
+  border-color: #444 !important;
+}
