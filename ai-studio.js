@@ -98,17 +98,6 @@
       </section>`;
     panes.append(panel);
 
-    const homeTools = $(".feature-grid");
-    if (homeTools && !$("#ck-home-ai-studio")) {
-      const homeCard = document.createElement("a");
-      homeCard.className = "feature-card reveal ck-home-ai-studio-card";
-      homeCard.id = "ck-home-ai-studio";
-      homeCard.href = "#studio";
-      homeCard.dataset.openTool = "ai-studio";
-      homeCard.innerHTML = '<div class="feature-card-glow" aria-hidden="true"></div><div class="feature-top"><span class="feature-icon feature-icon-blue">✦</span><span class="feature-index">AI</span></div><div class="feature-body"><div class="feature-meta"><span>OpenAI · ElevenLabs</span><span class="feature-meta-dot"></span><span>Creator workspace</span></div><h3>AI Studio</h3><p>Create YouTube titles, scripts, descriptions, Shorts, voiceovers and transcripts in one place.</p></div><span class="feature-link">Open AI Studio <span aria-hidden="true">→</span></span>';
-      homeTools.append(homeCard);
-    }
-
     const aiStyle = document.createElement("style");
     aiStyle.id = "ck-ai-studio-refresh";
     aiStyle.textContent = `
