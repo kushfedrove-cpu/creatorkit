@@ -164,3 +164,18 @@
   #studio .ck-chat-top h2 { font-size: 19px; }
   #studio .ck-chat-suggestions button { font-size: 10px; }
 }
+
+/* Phone website: three-dot menu opens the existing tools drawer */
+@media(max-width:760px){
+  #studio .studio-topbar{position:sticky;top:0;display:flex!important;justify-content:space-between;min-height:58px;padding:8px 14px!important}
+  #studio .ck-chat-mobile-brand{display:block!important;order:1;margin-right:auto;color:#202123;font-size:16px;font-weight:750;letter-spacing:-.3px}
+  #studio #ckChatMobileMenu{display:grid!important;order:2;place-items:center;width:42px;height:42px;padding:0;border:1px solid #e5e7eb;border-radius:13px;background:#fff;color:#202123;font-size:25px;line-height:1;cursor:pointer}
+  #studio .studio-breadcrumb{display:none!important}
+  #studio .studio-sidebar{z-index:1001!important}
+  body.ck-mobile-tools-open .studio-sidebar{transform:translateX(0)!important;visibility:visible!important}
+  body.ck-mobile-tools-open:after{content:"";position:fixed;z-index:1000;inset:0;background:rgba(25,32,48,.35)}
+  #studio .ck-chat-pane{background:#fff!important;color:#202123!important}
+  #studio .ck-chat-messages{padding-bottom:18px}
+  #studio .ck-chat-composer{background:#fff!important;border-color:#dedfe5!important}
+}
+@media(min-width:761px){#studio .ck-chat-mobile-brand,#studio #ckChatMobileMenu{display:none!important}}
