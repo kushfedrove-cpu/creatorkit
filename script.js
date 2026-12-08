@@ -2091,8 +2091,8 @@ async function initCreatorKitAuth() {
       </section>
     </div>
   `;
-  if (navActions) navActions.appendChild(accountRoot);
-  else document.body.appendChild(accountRoot);
+  // Keep account controls outside the redesigned navigation containers so they remain visible.
+  document.body.appendChild(accountRoot);
   const topUpgrade = accountRoot.querySelector('#ck-top-upgrade');
   // Keep Upgrade inside the signed-in account wrap, immediately before Account.
   const scrollUpgrade = document.createElement('button');
