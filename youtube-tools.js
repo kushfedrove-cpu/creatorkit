@@ -11,7 +11,7 @@
   ];
   const planName = () => ['free','pro','premium','admin'].includes(document.body?.dataset.ckPlan) ? document.body.dataset.ckPlan : 'free';
   let activePlanKey = planName();
-  const creditLimit = (plan) => ({free:40,pro:100,premium:200,admin:999999}[plan] || 40);
+  const creditLimit = (plan) => ({free:40,pro:100,premium:200,admin:400}[plan] || 40);
   let DAILY_CREDITS = creditLimit(activePlanKey);
   const TOOL_COSTS = {'video-analyzer':2,'content-calendar':5,'script-writer':5,'competitor-analyzer':4,'shorts-generator':3,'thumbnail-checker':1,'growth-assistant':4};
   const toolCost = (id) => TOOL_COSTS[id] || 2;
