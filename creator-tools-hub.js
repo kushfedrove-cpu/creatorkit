@@ -109,10 +109,21 @@
         const {data,error}=await client.functions.invoke("creator-ai",{body:{action:"image",prompt:prompt+". Style: "+style,steps:4},headers:{Authorization:"Bearer "+token}});
         if(error){let detail=error.message||"Image generation failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
         if(!data?.image)throw new Error(data?.error||"No image returned.");
+        const source=new Image();
+        source.src="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;
+        await source.decode();
+        const sourceRatio=source.naturalWidth/source.naturalHeight,targetRatio=16/9;
+        let sx=0,sy=0,sw=source.naturalWidth,sh=source.naturalHeight;
+        if(sourceRatio>targetRatio){sw=Math.round(source.naturalHeight*targetRatio);sx=Math.round((source.naturalWidth-sw)/2);}
+        else if(sourceRatio<targetRatio){sh=Math.round(source.naturalWidth/targetRatio);sy=Math.round((source.naturalHeight-sh)/2);}
+        const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=576;
+        const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Could not prepare the 16:9 thumbnail.");
+        ctx.drawImage(source,sx,sy,sw,sh,0,0,1024,576);
+        const finalImage=canvas.toDataURL("image/jpeg",0.92);
         charge(4);
-        const img=document.createElement("img");img.alt="Generated YouTube thumbnail";img.src="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;img.style.cssText="display:block;width:100%;max-width:640px;aspect-ratio:16/9;height:auto;object-fit:contain;border-radius:12px;margin:12px auto";
-        const a=document.createElement("a");a.href=img.src;a.download="creatorkit-thumbnail.jpg";a.textContent="Download thumbnail";a.className="btn btn-secondary";
-        result.append(img,a);feedback.textContent="Thumbnail generated! You can download it.";
+        const img=document.createElement("img");img.alt="Generated YouTube thumbnail";img.src=finalImage;img.style.cssText="display:block;width:100%;max-width:640px;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:12px;margin:12px auto";
+        const a=document.createElement("a");a.href=finalImage;a.download="creatorkit-thumbnail-16x9.jpg";a.textContent="Download 16:9 thumbnail";a.className="btn btn-secondary";
+        result.append(img,a);feedback.textContent="Exact 16:9 thumbnail ready (1024 × 576). You can download it.";
       }else if(id==="auto-subtitles"){
         const file=panel.querySelector("[data-ck-audio]").files[0];if(!file)throw new Error("Pehle audio file choose karo.");
         if(file.size>20*1024*1024)throw new Error("Audio file 20 MB se chhoti honi chahiye.");
