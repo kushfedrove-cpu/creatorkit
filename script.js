@@ -2147,6 +2147,7 @@ async function initCreatorKitAuth() {
   };
   accountRoot.querySelector('#ck-account-logout').addEventListener('click', async () => { accountMenu.classList.remove('is-open'); await client.auth.signOut(); });
   accountTrigger.addEventListener('click', () => {
+    if (!currentSession) { openAuth(false); return; }
     const open = accountMenu.classList.toggle('is-open');
     accountTrigger.setAttribute('aria-expanded', String(open));
   });
@@ -2286,7 +2287,7 @@ async function initCreatorKitAuth() {
     refreshPlanAccess().catch((error) => console.error('Could not load CreatorKit plan:', error));
     document.body.classList.toggle('ck-auth-locked', !session);
     if (authActions) authActions.style.display = session ? 'none' : 'flex';
-    accountRoot.querySelector('.ck-account-wrap').style.display = session ? 'flex' : 'none';
+    accountRoot.querySelector('.ck-account-wrap').style.display = 'flex';
     if (topUpgrade) topUpgrade.style.display = session ? 'inline-flex' : 'none';
     updateScrollUpgrade();
     if (session) {
