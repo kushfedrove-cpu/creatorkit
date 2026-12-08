@@ -1,253 +1,104 @@
-/* Android-only native app shell. The website remains unchanged. */
+/* Native Android app: focused, consistent dark chat UI. Website styles are untouched. */
 html.ck-native-app, body.ck-native-app {
-  min-height: 100%;
-  background: #f7f8fc !important;
-  color: #172033 !important;
+  width:100%; min-height:100%; margin:0; overflow-x:hidden;
+  background:#101010 !important; color:#f5f5f5 !important;
 }
-body.ck-native-app { overflow-x: hidden; }
-.ck-native-app .site-background,
-.ck-native-app .skip-link,
-.ck-native-app main > section:not(#studio),
-.ck-native-app footer,
-.ck-native-app noscript { display: none !important; }
+body.ck-native-app .site-background,
+body.ck-native-app .skip-link,
+body.ck-native-app main > section:not(#studio),
+body.ck-native-app footer,
+body.ck-native-app noscript { display:none !important; }
 
-/* Keep the existing authentication, Upgrade and Account controls available. */
-.ck-native-app .site-header {
-  position: sticky !important;
-  top: 0;
-  z-index: 100;
-  background: rgba(255,255,255,.96) !important;
-  border-bottom: 1px solid #e8ebf2 !important;
-  box-shadow: 0 2px 12px rgba(25,39,70,.04);
-  backdrop-filter: blur(14px);
-}
-.ck-native-app .nav-shell {
-  min-height: 58px;
-  padding: 8px 14px;
-}
-.ck-native-app .desktop-nav,
-.ck-native-app .privacy-link,
-.ck-native-app .menu-toggle,
-.ck-native-app .mobile-menu { display: none !important; }
-.ck-native-app .nav-actions { margin-left: auto; gap: 7px; }
-.ck-native-app .ck-nav-auth { margin: 0; gap: 6px; }
-.ck-native-app .ck-nav-auth .btn,
-.ck-native-app .ck-account-wrap button,
-.ck-native-app .ck-top-upgrade { min-height: 36px; }
+/* Remove the website navbar/branding/credits from the phone app. */
+html.ck-native-app .site-header,
+html.ck-native-app .tool-tabs,
+html.ck-native-app #toolTabs,
+html.ck-native-app .studio-sidebar,
+html.ck-native-app .studio-topbar,
+html.ck-native-app #studio > .container-wide > .section-heading,
+html.ck-native-app .ck-chat-top,
+html.ck-native-app .ck-chat-history,
+html.ck-native-app #ck-account-root,
+html.ck-native-app .ck-account-wrap,
+html.ck-native-app .ck-chat-suggestions,
+html.ck-native-app .ck-chat-file-note,
+html.ck-native-app .ck-chat-footnote { display:none !important; }
 
-/* Replace the website's marketing page with one focused AI conversation. */
-.ck-native-app #studio {
-  display: block !important;
-  min-height: calc(100dvh - 58px);
-  padding: 0 !important;
-  margin: 0 !important;
-  background: #f7f8fc !important;
+html.ck-native-app #studio,
+html.ck-native-app #studio > .container-wide,
+html.ck-native-app #studio .studio-shell,
+html.ck-native-app #studio .studio-main,
+html.ck-native-app #studio .tool-panes,
+html.ck-native-app #panel-creator-chat {
+  display:block !important; width:100% !important; max-width:none !important;
+  min-height:100dvh !important; margin:0 !important; padding:0 !important;
+  border:0 !important; border-radius:0 !important;
+  background:#101010 !important; color:#f5f5f5 !important;
+  box-shadow:none !important;
 }
-.ck-native-app #studio > .container-wide {
-  width: 100% !important;
-  max-width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
+html.ck-native-app #studio { padding:0 !important; }
+html.ck-native-app #studio > .container-wide { padding:0 !important; }
+html.ck-native-app #panel-creator-chat { box-sizing:border-box; padding:0 0 calc(100px + env(safe-area-inset-bottom)) !important; }
+html.ck-native-app #panel-creator-chat[hidden] { display:none !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-pane { width:100%; max-width:820px; min-height:100dvh; margin:0 auto; padding:0 16px 18px; box-sizing:border-box; }
+html.ck-native-app #panel-creator-chat .ck-chat-layout { display:block !important; width:100%; max-width:820px; margin:0 auto; }
+html.ck-native-app #panel-creator-chat .ck-chat-main {
+  display:flex !important; flex-direction:column; width:100%; max-width:820px;
+  min-height:100dvh !important; margin:0 auto; padding:14px 0 0; box-sizing:border-box;
 }
-.ck-native-app #studio > .container-wide > .section-heading,
-.ck-native-app #studio .studio-sidebar,
-.ck-native-app #studio .studio-topbar { display: none !important; }
-.ck-native-app #studio .studio-shell,
-.ck-native-app #studio .studio-main {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-height: calc(100dvh - 58px);
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #f7f8fc !important;
-  box-shadow: none !important;
+html.ck-native-app #panel-creator-chat .ck-chat-messages {
+  display:flex; flex:1 1 auto; flex-direction:column; gap:18px;
+  width:100%; min-height:55vh; max-height:none; margin:0; padding:18px 0 26px;
+  overflow-y:auto; color:#f5f5f5 !important;
 }
-.ck-native-app #studio .tool-panes {
-  width: 100%;
-  min-height: calc(100dvh - 58px);
-  margin: 0;
-  padding: 0;
+html.ck-native-app #panel-creator-chat .ck-chat-message { display:flex; width:100%; max-width:100%; gap:10px; }
+html.ck-native-app #panel-creator-chat .ck-chat-avatar { display:none !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-message.is-assistant { justify-content:flex-start; }
+html.ck-native-app #panel-creator-chat .ck-chat-message.is-user { justify-content:flex-end; }
+html.ck-native-app #panel-creator-chat .ck-chat-bubble {
+  max-width:88%; padding:12px 16px; border:1px solid #343434;
+  border-radius:20px; background:#202020 !important; color:#f4f4f4 !important;
+  box-shadow:none !important;
 }
-.ck-native-app #studio .tool-pane:not(#panel-creator-chat) {
-  display: none !important;
+html.ck-native-app #panel-creator-chat .ck-chat-message.is-assistant .ck-chat-bubble {
+  border-color:transparent; background:transparent !important; padding-left:0;
 }
-.ck-native-app #panel-creator-chat {
-  width: 100% !important;
-  max-width: 820px !important;
-  min-height: calc(100dvh - 58px) !important;
-  margin: 0 auto !important;
-  padding: 18px 16px calc(22px + env(safe-area-inset-bottom)) !important;
-  background: #f7f8fc !important;
-  color: #172033 !important;
+html.ck-native-app #panel-creator-chat .ck-chat-bubble p {
+  margin:0; color:#f4f4f4 !important; font-size:15px; line-height:1.65;
 }
-.ck-native-app #panel-creator-chat[hidden] { display: none !important; }
-.ck-native-app .ck-chat-top {
-  align-items: center;
-  margin: 8px 0 18px;
+html.ck-native-app #panel-creator-chat .ck-chat-composer {
+  position:fixed !important; z-index:1000; left:12px; right:12px;
+  bottom:calc(12px + env(safe-area-inset-bottom)); width:auto; max-width:790px;
+  display:flex; align-items:flex-end; gap:8px; margin:0 auto; padding:9px 10px;
+  border:1px solid #454545; border-radius:28px;
+  background:#252525 !important; box-shadow:0 5px 24px rgba(0,0,0,.35);
+  box-sizing:border-box;
 }
-.ck-native-app .ck-chat-top .ck-home-kicker { display: none !important; }
-.ck-native-app .ck-chat-top h2 {
-  margin: 0;
-  color: #172033 !important;
-  font-size: 24px;
-  letter-spacing: -.04em;
+html.ck-native-app #panel-creator-chat .ck-chat-composer textarea {
+  flex:1 1 auto; width:0; min-width:0; min-height:42px; max-height:140px;
+  resize:none; padding:10px 7px; border:0 !important; outline:0 !important;
+  background:transparent !important; color:#fff !important;
+  font:15px/1.5 inherit;
 }
-.ck-native-app .ck-chat-top p { display: none !important; }
-.ck-native-app .ck-chat-layout { display: block !important; }
-.ck-native-app .ck-chat-history { display: none !important; }
-.ck-native-app .ck-chat-main {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100dvh - 150px);
+html.ck-native-app #panel-creator-chat .ck-chat-composer textarea::placeholder { color:#a6a6a6 !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-composer button,
+html.ck-native-app #panel-creator-chat .ck-chat-attach {
+  flex:0 0 40px; width:40px; height:40px; border:0; border-radius:50%;
+  background:#f5f5f5 !important; color:#151515 !important; font-size:22px;
 }
-.ck-native-app .ck-chat-suggestions {
-  gap: 8px;
-  margin-bottom: 12px;
+html.ck-native-app #panel-creator-chat .ck-chat-attach { background:#3a3a3a !important; color:#fff !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-approval {
+  width:100%; max-width:100%; margin:0; padding:14px;
+  border:1px solid #444; border-radius:16px; background:#202020 !important; color:#fff !important;
 }
-.ck-native-app .ck-chat-suggestions button {
-  background: #fff;
-  color: #46536d;
-  border-color: #e2e7f0;
-  border-radius: 14px;
-}
-.ck-native-app .ck-chat-messages {
-  flex: 1 1 auto;
-  min-height: 42vh;
-  max-height: none;
-  padding: 14px 2px 20px;
-  overflow: visible;
-}
-.ck-native-app .ck-chat-bubble {
-  border-color: #e5e9f1;
-  border-radius: 17px;
-  box-shadow: 0 4px 16px rgba(34,48,78,.045);
-}
-.ck-native-app .ck-chat-composer {
-  position: sticky;
-  bottom: calc(8px + env(safe-area-inset-bottom));
-  z-index: 10;
-  padding: 8px;
-  border-color: #dfe4ee;
-  border-radius: 22px;
-  box-shadow: 0 8px 28px rgba(30,45,80,.10);
-}
-.ck-native-app .ck-chat-composer textarea {
-  min-height: 44px;
-  font-size: 15px;
-}
-.ck-native-app .ck-chat-footnote,
-.ck-native-app .ck-chat-file-note { display: none !important; }
-.ck-native-app .ck-chat-approval {
-  margin-left: 0;
-  border-radius: 16px;
-}
-.ck-native-app #ck-auth-root,
-.ck-native-app #ck-account-root { z-index: 10020; }
+html.ck-native-app #panel-creator-chat .ck-chat-approval strong,
+html.ck-native-app #panel-creator-chat .ck-chat-approval p { color:#f4f4f4 !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-download { color:#b8c7ff !important; }
+html.ck-native-app #panel-creator-chat .ck-chat-attachment { background:#242424 !important; color:#eee !important; border-color:#444 !important; }
+html.ck-native-app #ck-auth-root { z-index:10020; }
 
-@media (max-width: 420px) {
-  .ck-native-app .nav-shell { padding-inline: 10px; }
-  .ck-native-app .brand-name { font-size: 19px; }
-  .ck-native-app .ck-nav-auth .btn { padding: 7px 9px; font-size: 12px; }
-  .ck-native-app #panel-creator-chat { padding-inline: 11px !important; }
-  .ck-native-app .ck-chat-top h2 { font-size: 21px; }
-}
-
-
-/* ChatGPT-inspired dark native conversation screen. Android only. */
-html.ck-native-app, body.ck-native-app,
-.ck-native-app #studio,
-.ck-native-app #studio .studio-shell,
-.ck-native-app #studio .studio-main,
-.ck-native-app #studio .tool-panes,
-.ck-native-app #panel-creator-chat {
-  background: #000 !important;
-  color: #f5f5f5 !important;
-}
-.ck-native-app .site-header {
-  background: rgba(0,0,0,.96) !important;
-  border-bottom: 1px solid #242424 !important;
-  box-shadow: none !important;
-}
-.ck-native-app .brand-name,
-.ck-native-app .nav-shell,
-.ck-native-app .nav-actions { color: #f5f5f5 !important; }
-.ck-native-app #panel-creator-chat {
-  min-height: calc(100dvh - 58px) !important;
-  padding: 10px 14px calc(104px + env(safe-area-inset-bottom)) !important;
-}
-.ck-native-app .ck-chat-top { display: none !important; }
-.ck-native-app .ck-chat-main {
-  min-height: calc(100dvh - 76px) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-end !important;
-}
-.ck-native-app .ck-chat-messages {
-  flex: 1 1 auto !important;
-  min-height: 28vh !important;
-  color: #f5f5f5 !important;
-  padding: 18px 2px 22px !important;
-}
-.ck-native-app .ck-chat-bubble {
-  background: #242424 !important;
-  color: #f5f5f5 !important;
-  border-color: #383838 !important;
-  box-shadow: none !important;
-}
-.ck-native-app .ck-chat-suggestions {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-  margin: 0 0 12px !important;
-  overflow-x: auto;
-}
-.ck-native-app .ck-chat-suggestions button {
-  flex: 0 0 auto;
-  background: #171717 !important;
-  color: #e8e8e8 !important;
-  border: 1px solid #383838 !important;
-  border-radius: 18px !important;
-}
-.ck-native-app .ck-chat-composer {
-  position: fixed !important;
-  left: 14px !important;
-  right: 14px !important;
-  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
-  width: auto !important;
-  max-width: 790px !important;
-  margin: 0 auto !important;
-  padding: 9px 10px !important;
-  background: #292929 !important;
-  border: 1px solid #444 !important;
-  border-radius: 28px !important;
-  box-shadow: none !important;
-}
-.ck-native-app .ck-chat-composer textarea,
-.ck-native-app .ck-chat-composer input {
-  color: #fff !important;
-  background: transparent !important;
-}
-.ck-native-app .ck-chat-composer textarea::placeholder,
-.ck-native-app .ck-chat-composer input::placeholder {
-  color: #aaa !important;
-}
-.ck-native-app .ck-chat-composer button {
-  border-radius: 50% !important;
-}
-.ck-native-app .ck-chat-footnote,
-.ck-native-app .ck-chat-file-note { display: none !important; }
-.ck-native-app .ck-chat-approval {
-  background: #202020 !important;
-  color: #fff !important;
-  border-color: #444 !important;
-}
-.ck-native-app .ck-chat-empty,
-.ck-native-app .ck-chat-main p { color: #c8c8c8 !important; }
-.ck-native-app .nav-actions .ck-top-upgrade,
-.ck-native-app .nav-actions .ck-account-wrap button {
-  background: #242424 !important;
-  color: #f5f5f5 !important;
-  border-color: #444 !important;
+@media(max-width:420px) {
+  html.ck-native-app #panel-creator-chat .ck-chat-pane { padding-left:12px; padding-right:12px; }
+  html.ck-native-app #panel-creator-chat .ck-chat-bubble { max-width:92%; }
+  html.ck-native-app #panel-creator-chat .ck-chat-composer { left:10px; right:10px; }
 }
