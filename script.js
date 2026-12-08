@@ -2101,12 +2101,12 @@ async function initCreatorKitAuth() {
   scrollUpgrade.textContent = '✦ Upgrade';
   document.body.appendChild(scrollUpgrade);
   const showUpgrade = () => openUpgrade('credits');
-  if (topUpgrade) { topUpgrade.style.display = 'inline-flex'; topUpgrade.setAttribute('aria-label', 'View CreatorKit plans and daily credits'); }
+  if (topUpgrade) { topUpgrade.style.display = 'none'; topUpgrade.setAttribute('aria-hidden', 'true'); }
   scrollUpgrade.setAttribute('aria-label', 'Upgrade your CreatorKit plan');
   topUpgrade?.addEventListener('click', showUpgrade);
   document.addEventListener('click', (event) => { if (event.target.closest('#ck-top-upgrade')) { event.preventDefault(); showUpgrade(); } });
   scrollUpgrade.addEventListener('click', showUpgrade);
-  const updateScrollUpgrade = () => scrollUpgrade.classList.toggle('is-visible', !!currentSession && window.scrollY > 420);
+  const updateScrollUpgrade = () => scrollUpgrade.classList.toggle('is-visible', !!currentSession);
   window.addEventListener('scroll', updateScrollUpgrade, { passive: true });
   window.addEventListener('ck:credits-exhausted', () => {
     if (currentSession) openUpgrade('credits');
