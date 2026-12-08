@@ -13,7 +13,10 @@
     newChat.addEventListener("click",()=>{newChatFn();});
     sidebar.insertBefore(newChat,sidebar.querySelector("#toolTabs"));
     const recent=document.createElement("div");recent.className="ck-chat-sidebar-recent";
-    recent.innerHTML='<div class="ck-chat-sidebar-label">Recent</div><div id="ck-account-chat-history" class="ck-chat-history-list"><p class="ck-chat-history-empty">Your saved chats will appear here.</p></div>';
+    recent.innerHTML='<div class="ck-chat-sidebar-label">Recent</div>';
+    const history=document.querySelector("#ck-account-chat-history");
+    if(history){history.classList.add("ck-chat-history-list");recent.append(history);}
+    else{const list=document.createElement("div");list.id="ck-account-chat-history";list.className="ck-chat-history-list";list.innerHTML='<p class="ck-chat-history-empty">Your saved chats will appear here.</p>';recent.append(list);}
     sidebar.append(recent);
     const menu=document.createElement("button");menu.type="button";menu.id="ckChatMobileMenu";menu.className="ck-chat-mobile-menu";menu.setAttribute("aria-label","Open sidebar");menu.textContent="⋯";
     const brand=document.createElement("strong");brand.className="ck-chat-mobile-brand";brand.textContent="CreatorKit";
