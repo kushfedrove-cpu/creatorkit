@@ -608,3 +608,19 @@ body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-assistant 
     text-align:center!important;
   }
 }
+
+
+/* Final account controls: Account + credits stay in the top navigation; Upgrade stays bottom-right */
+#ck-account-root .ck-account-wrap{display:flex!important;align-items:center!important;gap:8px!important}
+#ck-account-root .ck-top-upgrade{display:none!important}
+#ck-scroll-upgrade{
+  position:fixed!important;right:22px!important;bottom:22px!important;z-index:999999!important;
+  display:none;padding:12px 18px!important;border:1px solid #ded8ff!important;border-radius:999px!important;
+  background:#f1edff!important;color:#6846c8!important;font:700 14px/1.2 inherit!important;
+  box-shadow:0 8px 26px rgba(65,48,130,.18)!important;cursor:pointer!important
+}
+#ck-scroll-upgrade.is-visible{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#ck-scroll-upgrade:hover{background:#e8e0ff!important}
+@media(max-width:640px){
+  #ck-scroll-upgrade{right:14px!important;bottom:14px!important;padding:11px 15px!important;font-size:13px!important}
+}
