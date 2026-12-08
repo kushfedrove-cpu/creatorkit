@@ -20,7 +20,7 @@
     sidebar.append(recent);
     const menu=document.createElement("button");menu.type="button";menu.id="ckChatMobileMenu";menu.className="ck-chat-mobile-menu";menu.setAttribute("aria-label","Open sidebar");menu.textContent="⋯";
     const brand=document.createElement("strong");brand.className="ck-chat-mobile-brand";brand.textContent="CreatorKit";
-    topbar.innerHTML="";topbar.append(brand,menu);
+    topbar.append(brand,menu);
     menu.addEventListener("click",()=>document.body.classList.toggle("ck-chat-sidebar-open"));
     const closeOnOutside=e=>{if(document.body.classList.contains("ck-chat-sidebar-open")&&!sidebar.contains(e.target)&&!menu.contains(e.target))document.body.classList.remove("ck-chat-sidebar-open");};
     document.addEventListener("click",closeOnOutside);
