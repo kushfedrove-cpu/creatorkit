@@ -179,9 +179,18 @@
         const {data,error}=await client.functions.invoke("creator-ai",{body:form,headers:{Authorization:"Bearer "+token}});
         if(error){let detail=error.message||"Image editing failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
         if(!data?.image)throw new Error(data?.error||"Edited image nahi mili.");
-        const imageUrl="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;
+        let base64=String(data.image).trim();
+        if(base64.startsWith("data:"))base64=base64.split(",").pop();
+        let binary;
+        try{binary=atob(base64);}catch(_){throw new Error("AI ne invalid image data return ki. Please retry.");}
+        const bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        const mime=data.content_type||"image/png";
+        const imageBlob=new Blob([bytes],{type:mime});
+        const imageUrl=URL.createObjectURL(imageBlob);
         const img=document.createElement("img");img.alt="Edited image";img.src=imageUrl;img.style.cssText="display:block;width:100%;max-width:640px;height:auto;border-radius:12px;margin:12px auto";
-        const a=document.createElement("a");a.href=imageUrl;a.download="creatorkit-edited-image.jpg";a.textContent="Download edited image";a.className="btn btn-secondary";
+        img.onerror=()=>{feedback.textContent="Image data mili, lekin browser ise display nahi kar paaya. Please retry.";};
+        const a=document.createElement("a");a.href=imageUrl;a.download="creatorkit-edited-image"+(mime==="image/jpeg"?".jpg":mime==="image/webp"?".webp":".png");a.textContent="Download edited image";a.className="btn btn-secondary";
         result.append(img,a);charge(4);feedback.textContent="Edited image ready! Preview dekho aur download kar lo.";
       }else if(id==="auto-subtitles"){
         const file=panel.querySelector("[data-ck-audio]").files[0];if(!file)throw new Error("Pehle audio file choose karo.");
