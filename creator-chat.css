@@ -358,3 +358,38 @@ body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-assistant 
  body:has(#panel-creator-chat) .ck-chat-mobile-menu {background:#eee!important;color:#202123!important}
  body:has(#panel-creator-chat) .ck-chat-mobile-brand {color:#202123!important}
 }
+
+
+/* Final requested sizing and centered message layout */
+@media(min-width:761px){
+  body:has(#panel-creator-chat) .studio-sidebar{
+    flex:0 0 410px!important;
+    width:410px!important;
+    min-width:410px!important;
+    max-width:410px!important;
+  }
+  body:has(#panel-creator-chat) .studio-main,
+  body:has(#panel-creator-chat) .tool-panes,
+  body:has(#panel-creator-chat) #panel-creator-chat{min-width:0!important}
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-layout{
+    width:100%!important;
+    max-width:100%!important;
+    margin:0 auto!important;
+    justify-content:center!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-main{
+    width:min(100%,920px)!important;
+    margin:0 auto!important;
+    justify-content:center!important;
+    align-items:center!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer,
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-file-note,
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-footnote{
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+}
+@media(max-width:760px){
+  body:has(#panel-creator-chat) .studio-sidebar{width:320px!important;max-width:88vw!important}
+}
