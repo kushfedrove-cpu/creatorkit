@@ -164,9 +164,10 @@
           if(!ctx){if(isBitmap)source.close();throw new Error("Image prepare nahi ho paayi.");}
           ctx.drawImage(source,0,0,canvas.width,canvas.height);
           if(isBitmap)source.close();
-          return await new Promise((resolve,reject)=>{
+          const blob=await new Promise((resolve,reject)=>{
             canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image convert nahi ho paayi.")),"image/jpeg",0.88);
           });
+          return {blob,width:canvas.width,height:canvas.height};
         })();
         const prompts={
           edit:"Edit the supplied image according to this instruction: "+instruction+". Preserve the main subject and composition unless asked otherwise.",
@@ -175,7 +176,11 @@
           "remove-object":"Remove the unwanted object described here and naturally reconstruct the area behind it: "+instruction+". Preserve the rest of the image."
         };
         const {client,token}=await getSession();
-        const form=new FormData();form.append("action","edit_image");form.append("file",prepared,"source.jpg");form.append("prompt",prompts[mode]);
+        const ratio=prepared.width/prepared.height;
+        let outputWidth=1024,outputHeight=Math.round(outputWidth/ratio);
+        if(outputHeight<256){outputHeight=256;outputWidth=Math.max(256,Math.round(outputHeight*ratio));}
+        if(outputHeight>1920){outputHeight=1920;outputWidth=Math.max(256,Math.round(outputHeight*ratio));}
+        const form=new FormData();form.append("action","edit_image");form.append("file",prepared.blob,"source.jpg");form.append("prompt",prompts[mode]);form.append("width",String(outputWidth));form.append("height",String(outputHeight));
         const {data,error}=await client.functions.invoke("creator-ai",{body:form,headers:{Authorization:"Bearer "+token}});
         if(error){let detail=error.message||"Image editing failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
         if(!data?.image)throw new Error(data?.error||"Edited image nahi mili.");
@@ -185,7 +190,7 @@
         try{binary=atob(base64);}catch(_){throw new Error("AI ne invalid image data return ki. Please retry.");}
         const bytes=new Uint8Array(binary.length);
         for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-        const mime=data.content_type||"image/png";
+        const mime=bytes[0]===0xFF&&bytes[1]===0xD8?"image/jpeg":bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4E&&bytes[3]===0x47?"image/png":bytes[0]===0x52&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x46?"image/webp":(data.content_type||"image/png");
         const imageBlob=new Blob([bytes],{type:mime});
         const imageUrl=URL.createObjectURL(imageBlob);
         const img=document.createElement("img");img.alt="Edited image";img.src=imageUrl;img.style.cssText="display:block;width:100%;max-width:640px;height:auto;border-radius:12px;margin:12px auto";
