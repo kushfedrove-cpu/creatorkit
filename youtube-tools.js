@@ -41,7 +41,7 @@
     const homePanel = document.createElement('section');
     homePanel.className = 'tool-pane ck-home-pane is-active'; homePanel.id = 'panel-home';
     homePanel.setAttribute('role','tabpanel'); homePanel.setAttribute('aria-labelledby','tab-home');
-    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">'+credits+'</strong><span>daily credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p id="ckHomeCreditCopy">'+DAILY_CREDITS+' daily credits. Tool costs vary by complexity.</p></div><span>15 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
+    homePanel.innerHTML = '<div class="ck-home-welcome"><div><span class="ck-home-kicker">CREATORKIT WORKSPACE</span><h2>What do you want to create?</h2><p>Choose a tool to turn your next YouTube idea into something ready to publish.</p></div><div class="ck-home-credits"><strong id="ckHomeCredits">'+credits+'</strong><span>daily credits left today</span></div></div><div class="ck-home-section-head"><div><h3>Start creating</h3><p id="ckHomeCreditCopy">'+DAILY_CREDITS+' daily credits. Tool costs vary by complexity.</p></div><span>16 TOOLS</span></div><div class="ck-home-grid" id="ckHomeGrid"></div><div class="ck-home-tip"><span>✦</span><div><strong>Creator tip</strong><p>Start with a clear audience and one specific promise. Great videos make it easy for viewers to know why they should watch.</p></div></div>';
     panes.prepend(homePanel);
     const homeGrid = $('#ckHomeGrid');
     const homeTools = [
@@ -53,6 +53,7 @@
       
       ...TOOLS.map(([id,name,desc]) => [id,name,desc,'✦'])
     ];
+    if(!homeTools.some(item=>item[0]==="ai-design-studio")) homeTools.unshift(["ai-design-studio","AI Design Studio","Design with AI, layers, text and effects","🎨"]);
     homeTools.forEach(([id,name,desc,mark]) => {
       const card=document.createElement('button'); card.type='button'; card.className='ck-home-card'; card.dataset.openTool=id;
       card.innerHTML='<span class="ck-home-card-icon">'+mark+'</span><span class="ck-home-card-copy"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-home-card-arrow">↗</span>';
