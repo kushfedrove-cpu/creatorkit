@@ -2,7 +2,38 @@
 "use strict";
 const URL_BASE="https://bjnpqatguryhgpeizmsr.supabase.co";
 const PUBLIC_KEY="sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
-const css=String.raw`\n#panel-ai-design-studio .ckds-layout{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:18px;align-items:start}\n#panel-ai-design-studio .ckds-controls{display:flex;flex-direction:column;gap:12px;min-width:0}\n#panel-ai-design-studio .ckds-controls label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}\n#panel-ai-design-studio .ckds-controls input:not([type=file]),#panel-ai-design-studio .ckds-controls textarea,#panel-ai-design-studio .ckds-controls select{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}\n#panel-ai-design-studio .ckds-controls input[type=color]{height:42px;padding:4px}\n#panel-ai-design-studio .ckds-button-row{display:flex;gap:7px;flex-wrap:wrap}\n#panel-ai-design-studio .ckds-button-row .btn{flex:1;min-width:0;padding:9px 10px}\n#panel-ai-design-studio .ckds-label{font-size:13px}\n#panel-ai-design-studio .ckds-divider{height:1px;background:var(--border);margin:2px 0}\n#panel-ai-design-studio .ckds-property-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}\n#panel-ai-design-studio .ckds-upload{display:block!important;text-align:center;padding:11px;border:1px dashed var(--border);border-radius:9px;cursor:pointer}\n#panel-ai-design-studio .ckds-layers{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}\n#panel-ai-design-studio .ckds-layer{width:100%;text-align:left;border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--surface);color:var(--text);cursor:pointer;font-size:12px}\n#panel-ai-design-studio .ckds-layer.is-selected{border-color:var(--accent,#777);background:var(--surface-elevated,var(--surface))}\n#panel-ai-design-studio .ckds-muted{font-size:12px;color:var(--text-muted)}\n#panel-ai-design-studio .ckds-toolbar,#panel-ai-design-studio .ckds-export-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-bottom:10px}\n#panel-ai-design-studio .ckds-stage-wrap{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden}\n#panel-ai-design-studio .ckds-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:7px;background:linear-gradient(135deg,#243b55,#141e30);background-size:cover;background-position:center;touch-action:none}\n#panel-ai-design-studio .ckds-empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 8px #000}\n#panel-ai-design-studio .ckds-empty small{font-weight:400;margin-top:7px}\n#panel-ai-design-studio .ckds-object{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:move;user-select:none;touch-action:none;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}\n#panel-ai-design-studio .ckds-object.is-selected{outline:2px dashed #38a6ff;outline-offset:5px}\n#panel-ai-design-studio .ckds-object.ckds-text{font-weight:900;line-height:1.05;text-align:center;min-width:30px}\n#panel-ai-design-studio .ckds-object.ckds-shape{width:150px;height:90px;background:#ff385c;border:2px solid rgba(255,255,255,.85);border-radius:8px}\n#panel-ai-design-studio .ckds-object.ckds-image{width:28%;height:auto;max-height:75%;object-fit:contain}\n#panel-ai-design-studio .ckds-object.effect-shadow{text-shadow:3px 4px 5px rgba(0,0,0,.9)}\n#panel-ai-design-studio .ckds-object.effect-glow{text-shadow:0 0 7px currentColor,0 0 18px currentColor}\n#panel-ai-design-studio .ckds-object.effect-outline{-webkit-text-stroke:2px #111;text-shadow:2px 2px 0 #111}\n#panel-ai-design-studio .ckds-object.effect-neon{text-shadow:0 0 3px #fff,0 0 8px currentColor,0 0 18px currentColor,0 0 32px currentColor}\n#panel-ai-design-studio .ckds-object.effect-gradient{background:linear-gradient(90deg,#ffdf5d,#ff6b6b,#b56bff);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}\n#panel-ai-design-studio .ckds-object.effect-3d{text-shadow:1px 1px 0 #333,2px 2px 0 #333,3px 3px 0 #333,4px 4px 0 #111,6px 7px 8px rgba(0,0,0,.65)}
+const css=String.raw`
+#panel-ai-design-studio .ckds-layout{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:18px;align-items:start}
+#panel-ai-design-studio .ckds-controls{display:flex;flex-direction:column;gap:12px;min-width:0}
+#panel-ai-design-studio .ckds-controls label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+#panel-ai-design-studio .ckds-controls input:not([type=file]),#panel-ai-design-studio .ckds-controls textarea,#panel-ai-design-studio .ckds-controls select{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+#panel-ai-design-studio .ckds-controls input[type=color]{height:42px;padding:4px}
+#panel-ai-design-studio .ckds-button-row{display:flex;gap:7px;flex-wrap:wrap}
+#panel-ai-design-studio .ckds-button-row .btn{flex:1;min-width:0;padding:9px 10px}
+#panel-ai-design-studio .ckds-label{font-size:13px}
+#panel-ai-design-studio .ckds-divider{height:1px;background:var(--border);margin:2px 0}
+#panel-ai-design-studio .ckds-property-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#panel-ai-design-studio .ckds-upload{display:block!important;text-align:center;padding:11px;border:1px dashed var(--border);border-radius:9px;cursor:pointer}
+#panel-ai-design-studio .ckds-layers{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+#panel-ai-design-studio .ckds-layer{width:100%;text-align:left;border:1px solid var(--border);border-radius:8px;padding:9px;background:var(--surface);color:var(--text);cursor:pointer;font-size:12px}
+#panel-ai-design-studio .ckds-layer.is-selected{border-color:var(--accent,#777);background:var(--surface-elevated,var(--surface))}
+#panel-ai-design-studio .ckds-muted{font-size:12px;color:var(--text-muted)}
+#panel-ai-design-studio .ckds-toolbar,#panel-ai-design-studio .ckds-export-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-bottom:10px}
+#panel-ai-design-studio .ckds-stage-wrap{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+#panel-ai-design-studio .ckds-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:7px;background:linear-gradient(135deg,#243b55,#141e30);background-size:cover;background-position:center;touch-action:none}
+#panel-ai-design-studio .ckds-empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 8px #000}
+#panel-ai-design-studio .ckds-empty small{font-weight:400;margin-top:7px}
+#panel-ai-design-studio .ckds-object{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:move;user-select:none;touch-action:none;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}
+#panel-ai-design-studio .ckds-object.is-selected{outline:2px dashed #38a6ff;outline-offset:5px}
+#panel-ai-design-studio .ckds-object.ckds-text{font-weight:900;line-height:1.05;text-align:center;min-width:30px}
+#panel-ai-design-studio .ckds-object.ckds-shape{width:150px;height:90px;background:#ff385c;border:2px solid rgba(255,255,255,.85);border-radius:8px}
+#panel-ai-design-studio .ckds-object.ckds-image{width:28%;height:auto;max-height:75%;object-fit:contain}
+#panel-ai-design-studio .ckds-object.effect-shadow{text-shadow:3px 4px 5px rgba(0,0,0,.9)}
+#panel-ai-design-studio .ckds-object.effect-glow{text-shadow:0 0 7px currentColor,0 0 18px currentColor}
+#panel-ai-design-studio .ckds-object.effect-outline{-webkit-text-stroke:2px #111;text-shadow:2px 2px 0 #111}
+#panel-ai-design-studio .ckds-object.effect-neon{text-shadow:0 0 3px #fff,0 0 8px currentColor,0 0 18px currentColor,0 0 32px currentColor}
+#panel-ai-design-studio .ckds-object.effect-gradient{background:linear-gradient(90deg,#ffdf5d,#ff6b6b,#b56bff);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+#panel-ai-design-studio .ckds-object.effect-3d{text-shadow:1px 1px 0 #333,2px 2px 0 #333,3px 3px 0 #333,4px 4px 0 #111,6px 7px 8px rgba(0,0,0,.65)}
 #panel-ai-design-studio .ckds-object.effect-stroke{-webkit-text-stroke:3px #111;text-shadow:0 2px 0 #111}
 #panel-ai-design-studio .ckds-object.effect-long-shadow{text-shadow:2px 2px 0 #222,4px 4px 0 #222,6px 6px 0 #222,8px 8px 0 #111,10px 10px 14px rgba(0,0,0,.6)}
 #panel-ai-design-studio .ckds-object.effect-fire{text-shadow:0 -2px 4px #fff,0 -6px 10px #ff0,0 -12px 18px #ff8c00,0 -20px 28px #f00}
@@ -10,7 +41,15 @@ const css=String.raw`\n#panel-ai-design-studio .ckds-layout{display:grid;grid-te
 #panel-ai-design-studio .ckds-object.effect-glitch{text-shadow:3px 0 #ff3158,-3px 0 #00e5ff}
 #panel-ai-design-studio .ckds-object.effect-emboss{text-shadow:1px 1px 0 rgba(255,255,255,.8),-2px -2px 0 rgba(0,0,0,.55),3px 4px 5px rgba(0,0,0,.45)}
 #panel-ai-design-studio .ckds-object.effect-retro{text-shadow:3px 3px 0 #ff4d6d,6px 6px 0 #5b3cc4,8px 9px 8px rgba(0,0,0,.5)}
-\n#panel-ai-design-studio .ckds-object.anim-fade{animation:ckdsFade 1.5s ease-in-out infinite alternate}\n#panel-ai-design-studio .ckds-object.anim-zoom{animation:ckdsZoom 1.8s ease-in-out infinite alternate}\n#panel-ai-design-studio .ckds-object.anim-float{animation:ckdsFloat 2s ease-in-out infinite}\n@keyframes ckdsFade{from{opacity:.35}to{opacity:1}} @keyframes ckdsZoom{from{scale:.92}to{scale:1.08}} @keyframes ckdsFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}\n#panel-ai-design-studio .ckds-export-row{margin-top:12px;margin-bottom:0}\n#panel-ai-design-studio .ckds-note{font-size:11px;color:var(--text-muted);margin-top:12px}\n@media(max-width:760px){#panel-ai-design-studio .ckds-layout{grid-template-columns:1fr}#panel-ai-design-studio .ckds-controls{order:2}#panel-ai-design-studio .ckds-workspace{order:1}#panel-ai-design-studio .ckds-stage-wrap{padding:6px}}\n`;
+
+#panel-ai-design-studio .ckds-object.anim-fade{animation:ckdsFade 1.5s ease-in-out infinite alternate}
+#panel-ai-design-studio .ckds-object.anim-zoom{animation:ckdsZoom 1.8s ease-in-out infinite alternate}
+#panel-ai-design-studio .ckds-object.anim-float{animation:ckdsFloat 2s ease-in-out infinite}
+@keyframes ckdsFade{from{opacity:.35}to{opacity:1}} @keyframes ckdsZoom{from{scale:.92}to{scale:1.08}} @keyframes ckdsFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+#panel-ai-design-studio .ckds-export-row{margin-top:12px;margin-bottom:0}
+#panel-ai-design-studio .ckds-note{font-size:11px;color:var(--text-muted);margin-top:12px}
+@media(max-width:760px){#panel-ai-design-studio .ckds-layout{grid-template-columns:1fr}#panel-ai-design-studio .ckds-controls{order:2}#panel-ai-design-studio .ckds-workspace{order:1}#panel-ai-design-studio .ckds-stage-wrap{padding:6px}}
+`;
 const panel=()=>document.querySelector("#panel-ai-design-studio");
 const state={items:[],selected:null,next:1,bg:null};
 const $=(s,r=panel())=>r?.querySelector(s);
