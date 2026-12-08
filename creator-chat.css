@@ -508,3 +508,103 @@ body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-assistant 
     margin:0 auto!important;text-align:center!important;color:#777!important;
   }
 }
+
+
+/* Final desktop sizing matched to the supplied ChatGPT reference */
+@media (min-width:761px){
+  body:has(#panel-creator-chat) .studio-sidebar{
+    flex:0 0 390px!important;
+    width:390px!important;
+    min-width:390px!important;
+    max-width:390px!important;
+  }
+  body:has(#panel-creator-chat) .studio-main,
+  body:has(#panel-creator-chat) .tool-panes,
+  body:has(#panel-creator-chat) #panel-creator-chat{
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-pane{
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    padding:0 28px 20px!important;
+    box-sizing:border-box!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-layout{
+    display:flex!important;
+    flex:1 1 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-height:0!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-main{
+    display:flex!important;
+    flex:0 1 900px!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:18px!important;
+    width:100%!important;
+    max-width:900px!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 auto!important;
+    transform:translateY(-76px)!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-messages{
+    flex:0 1 auto!important;
+    width:100%!important;
+    min-height:0!important;
+    max-height:42vh!important;
+    margin:0!important;
+    padding:0!important;
+    justify-content:center!important;
+    align-items:center!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-welcome{
+    max-width:600px!important;
+    margin:0 auto!important;
+    padding:0!important;
+    text-align:center!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-welcome strong{
+    font-size:28px!important;
+    line-height:1.25!important;
+    font-weight:500!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-welcome p{
+    margin:8px 0 0!important;
+    font-size:15px!important;
+    line-height:1.5!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer{
+    width:min(100%,880px)!important;
+    min-height:62px!important;
+    padding:9px 12px!important;
+    border-radius:28px!important;
+    margin:0 auto!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer textarea{
+    min-height:42px!important;
+    padding:10px 9px!important;
+    font-size:16px!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer button,
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-attach{
+    width:42px!important;
+    height:42px!important;
+    flex-basis:42px!important;
+    border-radius:14px!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-file-note{
+    width:min(100%,880px)!important;
+    max-width:880px!important;
+    margin:0 auto!important;
+  }
+  body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-footnote{
+    margin:0 auto!important;
+    text-align:center!important;
+  }
+}
