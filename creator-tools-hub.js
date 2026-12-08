@@ -8,7 +8,7 @@
     {id:"auto-subtitles",name:"Auto Subtitle Generator",sub:"Audio to transcript",icon:"💬",desc:"Upload an audio recording and convert speech into editable text.",state:"Connected to ElevenLabs speech recognition · 2 credits per transcript",kind:"upload"},
     {id:"channel-growth",name:"Channel Growth Assistant",sub:"Ideas · SEO · Strategy",icon:"📈",desc:"Generate channel strategy, content opportunities and growth plans.",state:"Connected to OpenAI · 2 credits per result",kind:"growth"},
     {id:"script-video",name:"Script to Video Planner",sub:"Script · Scenes · Storyboard",icon:"🎬",desc:"Turn a script into a scene-by-scene production plan with visual and voiceover notes.",state:"Connected to OpenAI · 2 credits per plan",kind:"script"},
-    {id:"image-editor",name:"AI Image Editor",sub:"Edit · Enhance · Remove background",icon:"✨",desc:"Image editing requires an image-to-image backend; the current image endpoint only generates images from text.",state:"Image editing backend not connected yet · no credits charged",kind:"image"},
+    {id:"image-editor",name:"AI Image Editor",sub:"Edit · Enhance · Remove background",icon:"✨",desc:"Upload a photo and edit, enhance, change its background or remove an object.",state:"4 credits per successful edit · image upload supported",kind:"image"},
     {id:"ai-design-studio",name:"AI Design Studio",sub:"AI design · Text · Layers · Effects",icon:"🎨",desc:"Generate a design with AI, then edit text, images, shapes, layers and effects on a visual canvas.",state:"AI background generation · editable design canvas · PNG export",kind:"design"}
   ];
   const $ = (s,r=document) => r.querySelector(s);
@@ -134,21 +134,40 @@
         const mode=panel.querySelector("[data-ck-edit-mode]").value;
         const instruction=panel.querySelector("[data-ck-edit-prompt]").value.trim();
         if(mode!=="enhance"&&instruction.length<3)throw new Error("Image mein kya change karna hai, woh likho.");
-        const prepared=await new Promise((resolve,reject)=>{
-          const img=new Image(),url=URL.createObjectURL(file);
-          img.onload=()=>{
-            const scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
-            const canvas=document.createElement("canvas");
-            canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-            canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-            const ctx=canvas.getContext("2d");
-            if(!ctx){URL.revokeObjectURL(url);reject(new Error("Image prepare nahi ho paayi."));return;}
-            ctx.drawImage(img,0,0,canvas.width,canvas.height);
-            canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(blob)resolve(blob);else reject(new Error("Image convert nahi ho paayi."));},"image/jpeg",0.88);
-          };
-          img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Image open nahi ho paayi."));};
-          img.src=url;
-        });
+        const prepared=await (async()=>{
+          let source=null,isBitmap=false;
+          if(typeof createImageBitmap==="function"){
+            try{source=await createImageBitmap(file);isBitmap=true;}catch(_){}
+          }
+          if(!source){
+            const dataUrl=await new Promise((resolve,reject)=>{
+              const reader=new FileReader();
+              reader.onload=()=>resolve(reader.result);
+              reader.onerror=()=>reject(new Error("Image file read nahi ho paayi."));
+              reader.readAsDataURL(file);
+            });
+            source=await new Promise((resolve,reject)=>{
+              const img=new Image();
+              img.onload=()=>resolve(img);
+              img.onerror=()=>reject(new Error("Browser PNG image decode nahi kar paaya. Dusri JPG/PNG photo try karo."));
+              img.src=dataUrl;
+            });
+          }
+          const width=source.width||source.naturalWidth;
+          const height=source.height||source.naturalHeight;
+          if(!width||!height){if(isBitmap)source.close();throw new Error("Image dimensions read nahi ho paaye.");}
+          const scale=Math.min(1,512/Math.max(width,height));
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(width*scale));
+          canvas.height=Math.max(1,Math.round(height*scale));
+          const ctx=canvas.getContext("2d");
+          if(!ctx){if(isBitmap)source.close();throw new Error("Image prepare nahi ho paayi.");}
+          ctx.drawImage(source,0,0,canvas.width,canvas.height);
+          if(isBitmap)source.close();
+          return await new Promise((resolve,reject)=>{
+            canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image convert nahi ho paayi.")),"image/jpeg",0.88);
+          });
+        })();
         const prompts={
           edit:"Edit the supplied image according to this instruction: "+instruction+". Preserve the main subject and composition unless asked otherwise.",
           background:"Keep the main subject recognizable and replace only the background. Requested background: "+instruction,
