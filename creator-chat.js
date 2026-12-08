@@ -4,6 +4,26 @@
   const $=(s,r=document)=>r.querySelector(s);
   let session=null, client=null, pending=null, busy=false, messages=[], chats=[], currentChatId=null, selectedFile=null;
   const welcome='<div class="ck-chat-welcome"><span>✦</span><strong>What are we creating today?</strong><p>Ask me anything — I can chat, help with creator content, or generate an image.</p></div>';
+  function buildChatShell(){
+    const studio=document.querySelector("#studio"), sidebar=document.querySelector(".studio-sidebar"), topbar=document.querySelector(".studio-topbar");
+    if(!studio||!sidebar||!topbar||document.querySelector("#ckChatMobileMenu"))return;
+    const newChat=document.createElement("button");
+    newChat.type="button";newChat.id="ckChatSidebarNew";newChat.className="ck-chat-sidebar-new";
+    newChat.innerHTML='<span aria-hidden="true">＋</span> New chat';
+    newChat.addEventListener("click",()=>{newChatFn();});
+    sidebar.insertBefore(newChat,sidebar.querySelector("#toolTabs"));
+    const recent=document.createElement("div");recent.className="ck-chat-sidebar-recent";
+    recent.innerHTML='<div class="ck-chat-sidebar-label">Recent</div><div id="ck-account-chat-history" class="ck-chat-history-list"><p class="ck-chat-history-empty">Your saved chats will appear here.</p></div>';
+    sidebar.append(recent);
+    const menu=document.createElement("button");menu.type="button";menu.id="ckChatMobileMenu";menu.className="ck-chat-mobile-menu";menu.setAttribute("aria-label","Open sidebar");menu.textContent="⋯";
+    const brand=document.createElement("strong");brand.className="ck-chat-mobile-brand";brand.textContent="CreatorKit";
+    topbar.innerHTML="";topbar.append(brand,menu);
+    menu.addEventListener("click",()=>document.body.classList.toggle("ck-chat-sidebar-open"));
+    const closeOnOutside=e=>{if(document.body.classList.contains("ck-chat-sidebar-open")&&!sidebar.contains(e.target)&&!menu.contains(e.target))document.body.classList.remove("ck-chat-sidebar-open");};
+    document.addEventListener("click",closeOnOutside);
+    sidebar.addEventListener("click",e=>{if(e.target.closest(".tool-tab"))document.body.classList.remove("ck-chat-sidebar-open");});
+  }
+  function newChatFn(){const b=document.querySelector("#ckChatNew");if(b)b.click();}
   function init(){
     const nav=$("#toolTabs"),panes=$(".tool-panes"); if(!nav||!panes||$("#tab-creator-chat"))return;
     if(window.supabase)client=window.supabase.createClient(URL,KEY);
@@ -11,7 +31,7 @@
     tab.innerHTML='<span class="tool-tab-icon">✦</span><span class="tool-tab-text"><strong>AI Chat</strong><small>Tell AI what to create</small></span>';nav.prepend(tab);
     const panel=document.createElement("section");panel.className="tool-pane ck-chat-pane";panel.id="panel-creator-chat";panel.hidden=true;panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",tab.id);
     panel.innerHTML='<div class="ck-chat-top"><div><span class="ck-home-kicker">YOUR CREATIVE ASSISTANT</span><h2 id="ckChatGreeting">Hello!</h2><p>Tell me what you want to make. I will choose from CreatorKit’s available tools.</p></div><button type="button" class="btn btn-secondary btn-sm" id="ckChatNew">＋ New chat</button></div><div class="ck-chat-layout"><div class="ck-chat-main"><div class="ck-chat-suggestions" id="ckChatSuggestions"><button type="button" data-prompt="Create a cute 3D baby astronaut image sitting on the moon">✦ Create an image</button><button type="button" data-prompt="Write a catchy Hinglish YouTube Shorts script about Minecraft">▶ YouTube Shorts script</button><button type="button" data-prompt="Give me 10 YouTube title ideas for my next video">✎ YouTube titles</button></div><div class="ck-chat-messages" id="ckChatMessages" aria-live="polite">'+welcome+'</div><div id="ckChatAttachment" class="ck-chat-attachment" hidden></div><form class="ck-chat-composer" id="ckChatForm"><input id="ckChatFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.txt,.md,.csv" hidden><button type="button" id="ckChatAttach" class="ck-chat-attach" aria-label="Attach file" title="Attach image, PDF or text file">＋</button><textarea id="ckChatInput" rows="1" maxlength="3000" placeholder="Message CreatorKit AI…" aria-label="Message CreatorKit AI"></textarea><button type="submit" id="ckChatSend" aria-label="Send message">↑</button></form><p class="ck-chat-file-note">Add an image or document (PDF, TXT, MD or CSV) — up to 4 MB. I’ll review it when you send your message.</p><p class="ck-chat-footnote">AI can make mistakes. You’ll always confirm before anything uses credits.</p></div></div>';
-    panes.append(panel);const suggestions=$("#ckChatSuggestions"),fileNote=$("#panel-creator-chat .ck-chat-file-note"),footNote=$("#panel-creator-chat .ck-chat-footnote");suggestions.after(fileNote,footNote);tab.addEventListener("click",activate);$("#ckChatNew").addEventListener("click",newChat);$("#ckChatForm").addEventListener("submit",send);
+    panes.append(panel);buildChatShell();const suggestions=$("#ckChatSuggestions"),fileNote=$("#panel-creator-chat .ck-chat-file-note"),footNote=$("#panel-creator-chat .ck-chat-footnote");suggestions.after(fileNote,footNote);tab.addEventListener("click",activate);$("#ckChatNew").addEventListener("click",newChat);$("#ckChatForm").addEventListener("submit",send);
     $("#ckChatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#ckChatForm").requestSubmit();}});
     $("#ckChatAttach").addEventListener("click",()=>$("#ckChatFile").click());
     $("#ckChatFile").addEventListener("change",onFile);
