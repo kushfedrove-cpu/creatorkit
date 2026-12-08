@@ -1,0 +1,163 @@
+/* Mobile-only ChatGPT-style CreatorKit workspace. Desktop is intentionally untouched. */
+@media (max-width: 760px) {
+  #studio > .container-wide > .section-heading { display: none !important; }
+  #studio { padding-top: 14px; }
+  #studio .studio-shell {
+    position: relative;
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    min-height: calc(100dvh - 78px);
+    border-radius: 18px;
+    overflow: visible !important;
+  }
+  #studio .studio-main { width: 100%; min-height: calc(100dvh - 78px); }
+  #studio .studio-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,.96) !important;
+    border-bottom: 1px solid #e7eaf1;
+    backdrop-filter: blur(12px);
+  }
+  #studio .studio-topbar .local-badge { display: none; }
+  #studio .studio-breadcrumb { flex: 1; font-size: 13px; }
+  #studio .ck-mobile-tools-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid #e2e6ef;
+    border-radius: 11px;
+    background: #f7f8fc;
+    color: #263451;
+    font: 650 13px inherit;
+    cursor: pointer;
+  }
+  #studio .ck-mobile-tools-toggle .icon { width: 17px; height: 17px; }
+  #studio .studio-sidebar {
+    display: block !important;
+    position: fixed !important;
+    z-index: 1001 !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(300px, 84vw) !important;
+    max-width: 300px !important;
+    height: 100dvh;
+    padding: 18px 12px 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: #fff !important;
+    border: 0 !important;
+    border-right: 1px solid #e5e9f1 !important;
+    border-radius: 0 18px 18px 0;
+    box-shadow: 18px 0 50px rgba(26,39,69,.16);
+    transform: translateX(-110%);
+    visibility: hidden;
+    transition: transform .22s ease, visibility .22s ease;
+  }
+  body.ck-mobile-tools-open .studio-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  body.ck-mobile-tools-open::after {
+    content: "";
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(20,29,48,.36);
+  }
+  #studio .studio-sidebar-head { display: flex !important; margin-bottom: 18px; }
+  #studio .studio-sidebar .tool-tabs {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  #studio .studio-sidebar .tool-tab {
+    display: flex;
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 52px;
+    scroll-snap-align: none;
+  }
+  #studio .studio-sidebar .nav-section-label,
+  #studio .studio-sidebar .nav-section-label-spaced,
+  #studio .studio-sidebar .sidebar-note { display: block !important; }
+  #studio .studio-sidebar .sidebar-note { margin-top: 18px; }
+  #studio .tool-panes { min-width: 0; }
+  #studio .tool-pane { min-width: 0; max-width: 100%; padding: 18px 14px 28px !important; }
+  #studio .ck-chat-pane {
+    min-height: calc(100dvh - 134px);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 12px 12px calc(18px + env(safe-area-inset-bottom)) !important;
+  }
+  #studio .ck-chat-top {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px 0 12px;
+    text-align: left;
+  }
+  #studio .ck-chat-top > div { min-width: 0; }
+  #studio .ck-chat-top .ck-home-kicker,
+  #studio .ck-chat-top p { display: none !important; }
+  #studio .ck-chat-top h2 { margin: 0; font-size: 21px; }
+  #studio #ckChatNew { min-height: 36px; padding: 7px 10px; white-space: nowrap; }
+  #studio .ck-chat-layout { display: block; min-height: 0; }
+  #studio .ck-chat-history { display: none !important; }
+  #studio .ck-chat-main { display: flex; flex-direction: column; min-height: calc(100dvh - 210px); }
+  #studio .ck-chat-suggestions { gap: 7px; margin: 0 0 10px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  #studio .ck-chat-suggestions button { flex: 0 0 auto; padding: 8px 11px; font-size: 11px; }
+  #studio .ck-chat-messages {
+    flex: 1 1 auto;
+    min-height: 38vh;
+    max-height: none;
+    overflow-y: auto;
+    padding: 10px 0 16px;
+    gap: 13px;
+  }
+  #studio .ck-chat-message { max-width: 100%; gap: 8px; }
+  #studio .ck-chat-avatar { flex-basis: 28px; width: 28px; height: 28px; }
+  #studio .ck-chat-bubble { padding: 11px 13px; border-radius: 15px; }
+  #studio .ck-chat-bubble p { font-size: 14px; line-height: 1.6; }
+  #studio .ck-chat-composer {
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    gap: 7px;
+    padding: 7px;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(30,45,80,.12);
+  }
+  #studio .ck-chat-composer textarea { min-height: 42px; max-height: 120px; padding: 10px 6px; font-size: 15px; }
+  #studio .ck-chat-composer button,
+  #studio .ck-chat-attach { flex-basis: 40px; width: 40px; height: 40px; }
+  #studio .ck-chat-file-note,
+  #studio .ck-chat-footnote { display: none !important; }
+  #studio .ck-chat-attachment { overflow-wrap: anywhere; }
+  #studio .ck-chat-approval { margin-left: 0; }
+}
+@media (max-width: 380px) {
+  #studio .ck-chat-pane { padding-inline: 9px !important; }
+  #studio .ck-chat-top h2 { font-size: 19px; }
+  #studio .ck-chat-suggestions button { font-size: 10px; }
+}
