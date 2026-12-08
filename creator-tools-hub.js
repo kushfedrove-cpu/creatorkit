@@ -4,7 +4,7 @@
     {id:"voice-studio",name:"AI Voice Studio",sub:"Text to speech · Speech to text",icon:"🎙",desc:"Create natural voiceovers or turn audio into editable transcripts.",state:"Existing voice features",kind:"voice"},
     {id:"thumbnail-creator",name:"Thumbnail Creator",sub:"AI thumbnail concepts",icon:"🖼",desc:"Build attention-grabbing YouTube thumbnail artwork from a prompt.",state:"Interface ready · AI connection next",kind:"prompt"},
     {id:"auto-subtitles",name:"Auto Subtitle Generator",sub:"Video/audio to subtitles",icon:"💬",desc:"Upload a recording, generate a transcript, then prepare subtitle files.",state:"Interface ready · Export connection next",kind:"upload"},
-    {id:"channel-growth",name:"Channel Growth Assistant",sub:"Ideas · SEO · Strategy",icon:"📈",desc:"Plan a channel strategy, discover content opportunities and improve video packaging.",state:"Uses existing AI content service",kind:"growth"},
+    {id:"channel-growth",name:"Channel Growth Assistant",sub:"Ideas · SEO · Strategy",icon:"📈",desc:"Plan a channel strategy, discover content opportunities and improve video packaging.",state:"Interface ready · AI connection next",kind:"growth"},
     {id:"script-video",name:"Script to Video Planner",sub:"Script · Scenes · Storyboard",icon:"🎬",desc:"Turn a script into a scene-by-scene production plan with visual and voiceover notes.",state:"Interface ready · Workflow connection next",kind:"script"},
     {id:"image-editor",name:"AI Image Editor",sub:"Edit · Enhance · Remove background",icon:"✨",desc:"Prepare an image editing request and preview the changes you want.",state:"Interface ready · Editing service needed",kind:"image"}
   ];
