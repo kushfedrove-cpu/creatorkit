@@ -56,7 +56,7 @@
       const card=document.createElement('button'); card.type='button'; card.className='ck-home-card'; card.dataset.openTool=id;
       card.innerHTML='<span class="ck-home-card-icon">'+mark+'</span><span class="ck-home-card-copy"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="ck-home-card-arrow">↗</span>';
       homeGrid.append(card);
-      card.addEventListener('click',()=>select(id));
+      card.addEventListener('click',()=>{if(id==='ai-design-studio'){const tab=document.getElementById('tab-ai-design-studio');if(tab){tab.click();document.getElementById('panel-ai-design-studio')?.scrollIntoView({behavior:'smooth',block:'start'});}else select(id);}else select(id);});
     });
     const label = document.createElement('span');
     label.className = 'nav-section-label nav-section-label-spaced';
