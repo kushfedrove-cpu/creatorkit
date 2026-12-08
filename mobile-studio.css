@@ -1,4 +1,5 @@
 /* Mobile-only ChatGPT-style CreatorKit workspace. Desktop is intentionally untouched. */
+.ck-mobile-tools-toggle { display: none; }
 @media (max-width: 760px) {
   #studio > .container-wide > .section-heading { display: none !important; }
   #studio { padding-top: 14px; }
@@ -39,7 +40,9 @@
     border-radius: 11px;
     background: #f7f8fc;
     color: #263451;
-    font: 650 13px inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
     cursor: pointer;
   }
   #studio .ck-mobile-tools-toggle .icon { width: 17px; height: 17px; }
