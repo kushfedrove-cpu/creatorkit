@@ -1,12 +1,14 @@
 (() => {
   "use strict";
+  const SUPABASE_URL = "https://bjnpqatguryhgpeizmsr.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
   const tools = [
-    {id:"voice-studio",name:"AI Voice Studio",sub:"Text to speech · Speech to text",icon:"🎙",desc:"Create natural voiceovers or turn audio into editable transcripts.",state:"Existing voice features",kind:"voice"},
-    {id:"thumbnail-creator",name:"Thumbnail Creator",sub:"AI thumbnail concepts",icon:"🖼",desc:"Build attention-grabbing YouTube thumbnail artwork from a prompt.",state:"Interface ready · AI connection next",kind:"prompt"},
-    {id:"auto-subtitles",name:"Auto Subtitle Generator",sub:"Video/audio to subtitles",icon:"💬",desc:"Upload a recording, generate a transcript, then prepare subtitle files.",state:"Interface ready · Export connection next",kind:"upload"},
-    {id:"channel-growth",name:"Channel Growth Assistant",sub:"Ideas · SEO · Strategy",icon:"📈",desc:"Plan a channel strategy, discover content opportunities and improve video packaging.",state:"Interface ready · AI connection next",kind:"growth"},
-    {id:"script-video",name:"Script to Video Planner",sub:"Script · Scenes · Storyboard",icon:"🎬",desc:"Turn a script into a scene-by-scene production plan with visual and voiceover notes.",state:"Interface ready · Workflow connection next",kind:"script"},
-    {id:"image-editor",name:"AI Image Editor",sub:"Edit · Enhance · Remove background",icon:"✨",desc:"Prepare an image editing request and preview the changes you want.",state:"Interface ready · Editing service needed",kind:"image"}
+    {id:"voice-studio",name:"AI Voice Studio",sub:"Text to speech · Speech to text",icon:"🎙",desc:"Create natural voiceovers or turn audio into editable transcripts.",state:"Connected to your existing ElevenLabs voice tools",kind:"voice"},
+    {id:"thumbnail-creator",name:"Thumbnail Creator",sub:"AI thumbnail concepts",icon:"🖼",desc:"Generate attention-grabbing YouTube thumbnail artwork from a prompt.",state:"Connected to CreatorKit image generation · 4 credits per image",kind:"prompt"},
+    {id:"auto-subtitles",name:"Auto Subtitle Generator",sub:"Audio to transcript",icon:"💬",desc:"Upload an audio recording and convert speech into editable text.",state:"Connected to ElevenLabs speech recognition · 2 credits per transcript",kind:"upload"},
+    {id:"channel-growth",name:"Channel Growth Assistant",sub:"Ideas · SEO · Strategy",icon:"📈",desc:"Generate channel strategy, content opportunities and growth plans.",state:"Connected to OpenAI · 2 credits per result",kind:"growth"},
+    {id:"script-video",name:"Script to Video Planner",sub:"Script · Scenes · Storyboard",icon:"🎬",desc:"Turn a script into a scene-by-scene production plan with visual and voiceover notes.",state:"Connected to OpenAI · 2 credits per plan",kind:"script"},
+    {id:"image-editor",name:"AI Image Editor",sub:"Edit · Enhance · Remove background",icon:"✨",desc:"Image editing requires an image-to-image backend; the current image endpoint only generates images from text.",state:"Image editing backend not connected yet · no credits charged",kind:"image"}
   ];
   const $ = (s,r=document) => r.querySelector(s);
   function init(){
@@ -36,23 +38,90 @@
       if(e.key==="Home")n=0;else if(e.key==="End")n=tabs.length-1;else if(e.key==="ArrowRight"||e.key==="ArrowDown")n=(i+1)%tabs.length;else n=(i-1+tabs.length)%tabs.length;
       e.preventDefault();activate(tabs[n].dataset.tool);tabs[n].focus();
     });
-    document.addEventListener("click",e=>{
-      const b=e.target.closest("[data-ck-preview-action]");
-      if(!b)return;
-      const note=b.closest(".ck-feature-pane")?.querySelector(".ck-feature-feedback");
-      if(note)note.textContent="This interface is ready. The next step is connecting its AI processing service; no credits were used.";
-    });
+    document.addEventListener("click",handleAction);
     document.addEventListener("click",e=>{if(!e.target.closest("[data-ck-open-voice]"))return;activate("ai-studio");document.querySelector("#panel-ai-studio .ck-voice-studio")?.scrollIntoView({behavior:"smooth",block:"start"});});
   }
   function panelMarkup(t){
     let form="";
-    if(t.kind==="prompt")form='<label>What should the thumbnail show?<textarea rows="4" placeholder="Example: A shocked creator looking at a huge 100 DAYS text..."></textarea></label><label>Style<select><option>High-impact YouTube thumbnail</option><option>Clean and minimal</option><option>3D cinematic</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare thumbnail request</button>';
-    if(t.kind==="upload")form='<label>Choose video or audio<input type="file" accept="video/*,audio/*"></label><label>Subtitle language<select><option>Auto detect</option><option>Hindi</option><option>English</option><option>Hinglish</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare subtitle job</button>';
-    if(t.kind==="growth")form='<label>Channel or niche<input placeholder="Example: Minecraft gaming in Hinglish"></label><label>Main goal<select><option>Grow views and reach</option><option>Improve click-through rate</option><option>Build a consistent upload plan</option></select></label><label>What do you need?<select><option>7-day channel growth plan</option><option>Video ideas and SEO</option><option>Content strategy</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare growth brief</button>';
-    if(t.kind==="script")form='<label>Paste your video script<textarea rows="5" placeholder="Paste your script or describe your video idea..."></textarea></label><label>Video format<select><option>YouTube long video</option><option>YouTube Shorts</option><option>Instagram Reel</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Create scene plan</button>';
-    if(t.kind==="image")form='<label>Upload an image<input type="file" accept="image/png,image/jpeg,image/webp"></label><label>Describe the edit<textarea rows="4" placeholder="Example: Remove the background but keep the person exactly unchanged."></textarea></label><button class="btn btn-primary" type="button" data-ck-preview-action>Prepare edit request</button>';
+    if(t.kind==="prompt")form='<label>What should the thumbnail show?<textarea data-ck-prompt rows="4" maxlength="1800" placeholder="Example: A shocked Minecraft creator, giant 100 DAYS text, dramatic lighting..."></textarea></label><label>Style<select data-ck-style><option>High-impact YouTube thumbnail, bold composition, clear focal point</option><option>Clean and minimal</option><option>3D cinematic</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Generate thumbnail · 4 credits</button><div class="ck-feature-result" data-ck-result></div>';
+    if(t.kind==="upload")form='<label>Choose audio file<input data-ck-audio type="file" accept="audio/*"></label><label>Transcript language<select data-ck-language><option value="">Auto detect</option><option value="hi">Hindi</option><option value="en">English</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Transcribe audio · 2 credits</button><div class="ck-feature-result" data-ck-result></div>';
+    if(t.kind==="growth")form='<label>Channel or niche<input data-ck-niche maxlength="300" placeholder="Example: Minecraft gaming in Hinglish"></label><label>Main goal<select data-ck-goal><option>Grow views and reach</option><option>Improve click-through rate</option><option>Build a consistent upload plan</option></select></label><label>What do you need?<select data-ck-request><option>7-day channel growth plan</option><option>Video ideas and SEO</option><option>Content strategy</option></select></label><label>Target audience (optional)<input data-ck-audience maxlength="300" placeholder="Example: Hindi-speaking Minecraft fans"></label><button class="btn btn-primary" type="button" data-ck-preview-action>Generate growth plan · 2 credits</button><div class="ck-feature-result" data-ck-result></div>';
+    if(t.kind==="script")form='<label>Paste your video script or idea<textarea data-ck-script rows="7" maxlength="5000" placeholder="Paste your script here..."></textarea></label><label>Video format<select data-ck-format><option>YouTube long video</option><option>YouTube Shorts</option><option>Instagram Reel</option></select></label><label>Output language<select data-ck-language><option>Hinglish</option><option>Hindi</option><option>English</option></select></label><button class="btn btn-primary" type="button" data-ck-preview-action>Create scene plan · 2 credits</button><div class="ck-feature-result" data-ck-result></div>';
+    if(t.kind==="image")form='<p>The current CreatorKit image service supports text-to-image generation, not editing an uploaded image. This tool is not active yet, and it will not deduct credits.</p><label>Describe the edit you want<textarea rows="4" disabled placeholder="Image editing will be enabled when an image-to-image service is connected."></textarea></label><button class="btn btn-secondary" type="button" disabled>Image editing coming next</button>';
     if(t.kind==="voice")form='<div class="ck-feature-existing-note"><strong>Your voice tools are already available in AI Studio.</strong><p>Open the existing voice workspace for text-to-speech and speech-to-text.</p><button class="btn btn-primary" type="button" data-ck-open-voice>Open Voice Studio</button></div>';
     return '<div class="ck-feature-intro"><span class="ck-home-kicker">CREATORKIT CREATOR TOOLS</span><h2>'+t.name+'</h2><p>'+t.desc+'</p></div><div class="ck-feature-card"><div class="ck-feature-card-head"><span class="ck-feature-icon">'+t.icon+'</span><div><strong>'+t.name+'</strong><small>'+t.sub+'</small></div></div><div class="ck-feature-pane-body">'+form+'</div><p class="ck-feature-status">'+t.state+'</p><p class="ck-feature-feedback" role="status" aria-live="polite"></p></div>';
+  }
+  async function getSession(){
+    if(!window.supabase)throw new Error("Connection library load nahi hui. Page refresh karo.");
+    const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    const {data,error}=await client.auth.getSession();
+    const token=data?.session?.access_token;
+    if(error||!token)throw new Error("Please log in to CreatorKit first.");
+    return {client,token};
+  }
+  async function callText(task,topic,audience,language,tone){
+    const {client,token}=await getSession();
+    const {data,error}=await client.functions.invoke("creator-ai",{body:{task,topic,audience:audience||"",language:language||"Hinglish",tone:tone||"Engaging"},headers:{Authorization:"Bearer "+token}});
+    if(error){let detail=error.message||"AI request failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
+    if(!data?.text)throw new Error(data?.error||"No result returned. Please try again.");
+    return data.text;
+  }
+  async function callTranscribe(file,language){
+    const {token}=await getSession();
+    const headers={Authorization:"Bearer "+token,apikey:SUPABASE_KEY};
+    const form=new FormData();form.append("action","transcribe");form.append("file",file);
+    if(language)form.append("language_code",language);
+    const response=await fetch(SUPABASE_URL+"/functions/v1/creator-ai",{method:"POST",headers,body:form});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Transcription failed.");
+    if(!data.text)throw new Error("No speech detected in this audio.");
+    return data.text;
+  }
+  function charge(cost){if(window.CKCredits&&!window.CKCredits.consume(cost))throw new Error("Not enough credits. Please check your balance.");}
+  function showText(result,text){
+    result.textContent=text;
+    const copy=document.createElement("button");copy.type="button";copy.className="btn btn-secondary";copy.textContent="Copy result";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text);copy.textContent="Copied!";}catch(_){copy.textContent="Select and copy the text above."; }});
+    const download=document.createElement("button");download.type="button";download.className="btn btn-secondary";download.textContent="Download .txt";
+    download.addEventListener("click",()=>{const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="creatorkit-result.txt";a.click();URL.revokeObjectURL(url);});
+    result.append(document.createElement("br"),copy,download);
+  }
+  async function handleAction(e){
+    const b=e.target.closest("[data-ck-preview-action]");if(!b)return;
+    const panel=b.closest(".ck-feature-pane"),id=panel?.id.replace("panel-",""),feedback=panel?.querySelector(".ck-feature-feedback"),result=panel?.querySelector("[data-ck-result]");
+    if(!panel||!feedback)return;
+    const original=b.textContent;b.disabled=true;feedback.textContent="Connecting to CreatorKit AI…";if(result)result.textContent="";
+    try{
+      if(id==="channel-growth"){
+        const niche=panel.querySelector("[data-ck-niche]").value.trim();if(niche.length<3)throw new Error("Pehle apna channel ya niche likho.");
+        const goal=panel.querySelector("[data-ck-goal]").value,request=panel.querySelector("[data-ck-request]").value,audience=panel.querySelector("[data-ck-audience]").value.trim();
+        const text=await callText("growth","Channel niche: "+niche+". Main goal: "+goal+". Requested output: "+request+". Give practical, specific steps, content ideas and measurable actions.",audience,"Hinglish","Actionable and engaging");
+        charge(2);showText(result,text);feedback.textContent="Growth plan ready. Review and edit it before using.";
+      }else if(id==="script-video"){
+        const script=panel.querySelector("[data-ck-script]").value.trim();if(script.length<10)throw new Error("Pehle apna script ya video idea paste karo.");
+        const format=panel.querySelector("[data-ck-format]").value,language=panel.querySelector("[data-ck-language]").value;
+        const text=await callText("script","Turn this into a production-ready scene-by-scene video plan for "+format+". Include scene number, visuals, on-screen text, voiceover, and suggested transitions. Script/idea:\n"+script,"YouTube viewers",language,"Visual and detailed");
+        charge(2);showText(result,text);feedback.textContent="Scene plan ready. Copy or download it.";
+      }else if(id==="thumbnail-creator"){
+        const prompt=panel.querySelector("[data-ck-prompt]").value.trim();if(prompt.length<3)throw new Error("Pehle thumbnail ka idea likho.");
+        const style=panel.querySelector("[data-ck-style]").value;
+        const {client,token}=await getSession();
+        const {data,error}=await client.functions.invoke("creator-ai",{body:{action:"image",prompt:prompt+". Style: "+style,steps:4},headers:{Authorization:"Bearer "+token}});
+        if(error){let detail=error.message||"Image generation failed.";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch(_){}throw new Error(detail);}
+        if(!data?.image)throw new Error(data?.error||"No image returned.");
+        charge(4);
+        const img=document.createElement("img");img.alt="Generated YouTube thumbnail";img.src="data:"+(data.content_type||"image/jpeg")+";base64,"+data.image;img.style.cssText="display:block;width:100%;height:auto;border-radius:12px;margin:12px 0";
+        const a=document.createElement("a");a.href=img.src;a.download="creatorkit-thumbnail.jpg";a.textContent="Download thumbnail";a.className="btn btn-secondary";
+        result.append(img,a);feedback.textContent="Thumbnail generated! You can download it.";
+      }else if(id==="auto-subtitles"){
+        const file=panel.querySelector("[data-ck-audio]").files[0];if(!file)throw new Error("Pehle audio file choose karo.");
+        if(file.size>20*1024*1024)throw new Error("Audio file 20 MB se chhoti honi chahiye.");
+        const language=panel.querySelector("[data-ck-language]").value;
+        const text=await callTranscribe(file,language);charge(2);showText(result,text);
+        feedback.textContent="Transcript ready. Download as text; timestamped SRT export is not available from the current transcription response.";
+      }else{return;}
+    }catch(error){feedback.textContent=error.message||"Something went wrong. Please try again.";}
+    finally{b.disabled=false;b.textContent=original;}
   }
   function activate(id){
     const tab=$("#tab-"+id),panel=$("#panel-"+id);if(!tab||!panel)return;
