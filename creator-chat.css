@@ -316,3 +316,45 @@
   body:has(#panel-creator-chat) .studio-topbar{gap:10px!important}
   body:has(#panel-creator-chat) .ck-chat-mobile-brand{margin-right:auto!important}
 }
+
+
+/* Light theme override requested for CreatorKit chat workspace */
+body:has(#panel-creator-chat) {background:#fff!important;color:#202123!important}
+body:has(#panel-creator-chat) #studio,
+body:has(#panel-creator-chat) #studio>.container-wide,
+body:has(#panel-creator-chat) .studio-shell,
+body:has(#panel-creator-chat) .studio-main,
+body:has(#panel-creator-chat) .tool-panes,
+body:has(#panel-creator-chat) #panel-creator-chat,
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-pane {background:#fff!important;color:#202123!important}
+body:has(#panel-creator-chat) .studio-sidebar {background:#f7f7f8!important;border-right:1px solid #e5e5e5!important}
+body:has(#panel-creator-chat) .studio-sidebar .brand-name,
+body:has(#panel-creator-chat) .studio-sidebar .tool-tab,
+body:has(#panel-creator-chat) .studio-sidebar .tool-tab-text strong,
+body:has(#panel-creator-chat) .ck-chat-sidebar-new {color:#202123!important}
+body:has(#panel-creator-chat) .studio-sidebar .tool-tab-text small,
+body:has(#panel-creator-chat) .ck-chat-sidebar-label,
+body:has(#panel-creator-chat) #ck-account-chat-history .ck-chat-history-item {color:#565656!important}
+body:has(#panel-creator-chat) .studio-sidebar .tool-tab.is-active,
+body:has(#panel-creator-chat) .studio-sidebar .tool-tab:hover,
+body:has(#panel-creator-chat) .ck-chat-sidebar-new,
+body:has(#panel-creator-chat) #ck-account-chat-history .ck-chat-history-item:hover,
+body:has(#panel-creator-chat) #ck-account-chat-history .ck-chat-history-item.is-current {background:#e9e9eb!important;color:#202123!important}
+body:has(#panel-creator-chat) .studio-topbar {background:#fff!important;border-bottom:1px solid #eee!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-welcome strong,
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-bubble,
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-bubble p {color:#202123!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-welcome p,
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-file-note,
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-footnote {color:#666!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer {background:#f4f4f4!important;border:1px solid #e5e5e5!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer textarea {color:#202123!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer textarea::placeholder {color:#777!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-attach {background:transparent!important;color:#202123!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-composer button[type=submit] {background:#202123!important;color:#fff!important}
+body:has(#panel-creator-chat) #panel-creator-chat .ck-chat-message.is-assistant .ck-chat-bubble {background:transparent!important}
+@media(max-width:760px){
+ body:has(#panel-creator-chat) .studio-sidebar {background:#f7f7f8!important}
+ body:has(#panel-creator-chat) .ck-chat-mobile-menu {background:#eee!important;color:#202123!important}
+ body:has(#panel-creator-chat) .ck-chat-mobile-brand {color:#202123!important}
+}
