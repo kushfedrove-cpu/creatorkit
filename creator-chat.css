@@ -659,3 +659,25 @@ body:has(#panel-creator-chat:not([hidden])) #panel-creator-chat .ck-chat-message
 #panel-creator-chat .ck-chat-message.is-thinking{display:flex!important;align-self:center!important;justify-content:center!important;width:max-content!important;max-width:100%!important;margin:12px auto!important;}
 #panel-creator-chat .ck-chat-message.is-thinking .ck-chat-bubble{flex:0 1 auto;text-align:center;border-radius:999px;background:#f7f7f8;border-color:#e5e5e5;padding:11px 16px;}
 #panel-creator-chat .ck-chat-message.is-thinking .ck-chat-bubble p{text-align:center;}
+
+
+/* Fix: center the entire Thinking row (logo + bubble) inside the messages area */
+#panel-creator-chat #ckChatMessages > .ck-chat-message.is-thinking{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-self:center!important;
+  justify-content:center!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  margin:12px auto!important;
+}
+#panel-creator-chat #ckChatMessages > .ck-chat-message.is-thinking .ck-chat-avatar{
+  flex:0 0 34px!important;
+}
+#panel-creator-chat #ckChatMessages > .ck-chat-message.is-thinking .ck-chat-bubble{
+  flex:0 1 auto!important;
+  text-align:center!important;
+}
+#panel-creator-chat #ckChatMessages > .ck-chat-message.is-thinking .ck-chat-bubble p{
+  text-align:center!important;
+}
