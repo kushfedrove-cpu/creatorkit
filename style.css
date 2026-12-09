@@ -5915,3 +5915,6 @@ html body #studio .output-body h4 {
   .field-bottom .char-count { font-size:10px; }
   .footer-scroll-reveal { display:none !important; }
 }
+
+/* Uploaded CreatorKit logo sizing */
+.brand-mark img,.preview-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
