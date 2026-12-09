@@ -179,3 +179,38 @@
   #studio .ck-chat-composer{background:#fff!important;border-color:#dedfe5!important}
 }
 @media(min-width:761px){#studio .ck-chat-mobile-brand,#studio #ckChatMobileMenu{display:none!important}}
+
+
+/* Global vertical-scroll recovery: keep the document and every tool page in normal page flow. */
+html {
+  height: auto !important;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow-y: visible !important;
+}
+#main,
+#studio,
+#studio .studio-shell,
+#studio .studio-main,
+#studio .tool-panes,
+#studio .tool-pane {
+  height: auto !important;
+  max-height: none !important;
+}
+#main { min-height: 100vh; overflow: visible !important; }
+#studio .studio-shell,
+#studio .studio-main,
+#studio .tool-panes,
+#studio .tool-pane { overflow: visible !important; }
+@media (max-width: 760px) {
+  #studio .studio-shell,
+  #studio .studio-main,
+  #studio .tool-panes,
+  #studio .tool-pane { overflow: visible !important; }
+  #studio .studio-sidebar { max-height: 100dvh; }
+}
