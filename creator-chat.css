@@ -654,3 +654,8 @@ body:has(#panel-creator-chat:not([hidden])) #panel-creator-chat .ck-chat-message
 /* CreatorKit logo in assistant chat avatar */
 .ck-chat-message.is-assistant .ck-chat-avatar{border-radius:10px;background:transparent;overflow:hidden;padding:0;}
 .ck-chat-message.is-assistant .ck-chat-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+
+/* Center the complete logo + Thinking bubble group, not just its text */
+#panel-creator-chat .ck-chat-message.is-thinking{display:flex!important;align-self:center!important;justify-content:center!important;width:max-content!important;max-width:100%!important;margin:12px auto!important;}
+#panel-creator-chat .ck-chat-message.is-thinking .ck-chat-bubble{flex:0 1 auto;text-align:center;border-radius:999px;background:#f7f7f8;border-color:#e5e5e5;padding:11px 16px;}
+#panel-creator-chat .ck-chat-message.is-thinking .ck-chat-bubble p{text-align:center;}
