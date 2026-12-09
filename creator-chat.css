@@ -650,3 +650,7 @@ body:has(#panel-creator-chat:not([hidden])) #panel-creator-chat .ck-chat-message
 }
 #ck-account-root{position:fixed!important;top:12px!important;right:18px!important;z-index:1000005!important;display:block!important;width:max-content!important;height:auto!important;overflow:visible!important}
 #ck-account-root .ck-account-wrap{display:flex!important;visibility:visible!important;opacity:1!important}
+
+/* CreatorKit logo in assistant chat avatar */
+.ck-chat-message.is-assistant .ck-chat-avatar{border-radius:10px;background:transparent;overflow:hidden;padding:0;}
+.ck-chat-message.is-assistant .ck-chat-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
