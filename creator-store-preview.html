@@ -22,13 +22,24 @@ footer{background:#12291f;color:#dce7dc;padding:48px 0 25px}.footergrid{display:
 @media(max-width:850px){.links{display:none}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:300px}.hero-art img{height:300px}.categories,.products{grid-template-columns:repeat(2,1fr)}.trust{grid-template-columns:repeat(2,1fr)}.editorial{grid-template-columns:1fr}.footergrid{grid-template-columns:1fr 1fr}.search{width:130px}}
 @media(max-width:520px){.wrap{width:min(100% - 28px,1200px)}header{height:66px}.search{display:none}.bag{padding:11px 13px}.hero{padding:43px 0 30px}h1{font-size:49px}.hero-art{min-height:240px}.hero-art img{height:240px}.trust div{justify-content:flex-start;font-size:10px}.section{padding:48px 0}.section h2{font-size:30px}.section-head{align-items:start;flex-direction:column}.categories{gap:9px}.cat{min-height:150px;padding:15px}.cat h3{font-size:17px}.cat .symbol{font-size:34px}.products{gap:9px}.product-photo{height:150px}.product h3{font-size:12px}.price{font-size:14px}.add{padding:8px}.banner{padding:26px 22px;grid-template-columns:1fr}.banner h2{font-size:28px}.editorial-card{grid-template-columns:1fr 1fr;min-height:210px}.editorial-copy{padding:15px}.editorial-copy h3{font-size:18px}.footergrid{grid-template-columns:1fr 1fr}.copyright{flex-direction:column}}
 </style>
+<script>
+document.documentElement.style.visibility='hidden';
+(async()=>{
+ const U="https://bjnpqatguryhgpeizmsr.supabase.co",K="sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
+ const load=()=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
+ try{await load();const sb=window.supabase.createClient(U,K);const {data}=await sb.auth.getSession();
+ if(!data.session){location.replace('/creator-store-login.html');return;}
+ window.creatorStoreAuth=sb;document.documentElement.style.visibility='visible';
+ }catch(e){location.replace('/creator-store-login.html?error=auth');}
+})();
+</script>
 </head>
 <body>
 <div class="topline">CURATED FOR YOUR NEXT BIG IDEA <b>· FREE SHIPPING OFFERS FROM PARTNER STORES</b></div>
 <header><div class="wrap nav">
 <a class="brand" href="#"><span class="brandmark">✳</span> creator<span>store</span></a>
 <nav class="links"><a href="#shop">Shop all</a><a href="#categories">Categories</a><a href="#guides">Creator guides</a><a href="#about">About</a></nav>
-<div class="actions"><input class="search" id="search" placeholder="Search gear…" aria-label="Search products"><button class="iconbtn" aria-label="Wishlist">♡</button><button class="bag" id="bag">BAG · <span id="bagcount">0</span></button></div>
+<div class="actions"><input class="search" id="search" placeholder="Search gear…" aria-label="Search products"><button class="iconbtn" aria-label="Wishlist">♡</button><button class="bag" id="bag">BAG · <span id="bagcount">0</span></button><button class="filter" id="logout" style="margin-left:8px">LOG OUT</button></div>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
@@ -61,6 +72,7 @@ footer{background:#12291f;color:#dce7dc;padding:48px 0 25px}.footergrid{display:
 <footer id="about"><div class="wrap"><div class="footergrid"><div><div class="footerbrand">✳ creatorstore</div><p>A curated discovery store for creators, makers and anyone with something to share. Find gear that helps you bring ideas to life.</p></div><div><h4>Explore</h4><a href="#shop">Shop all</a><a href="#categories">Categories</a><a href="#guides">Creator guides</a></div><div><h4>Creator Store</h4><a href="#about">About us</a><a href="#about">Contact</a><a href="#about">Partner with us</a></div><div><h4>Information</h4><a href="#about">Affiliate disclosure</a><a href="#about">Privacy policy</a><a href="#about">Terms</a></div></div><div class="copyright"><span>© 2026 Creator Store · Design preview</span><span>Some links may be affiliate links. We may earn a commission at no extra cost to you.</span></div></div></footer>
 <div class="toast" id="toast">This is a design preview — product links aren't connected yet.</div>
 <script>
+document.getElementById('logout').addEventListener('click',async()=>{await window.creatorStoreAuth.auth.signOut();location.replace('/creator-store-login.html')});
 let count=0;const toast=document.getElementById('toast');function note(){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
 document.querySelectorAll('.add,.heart,#bag').forEach(el=>el.addEventListener('click',()=>{if(el.classList.contains('add'))note();else if(el.classList.contains('heart')){el.textContent=el.textContent==='♡'?'♥':'♡'}else note()}));
 document.querySelectorAll('.filter,.cat[data-filter]').forEach(el=>el.addEventListener('click',()=>{const f=el.dataset.filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));document.querySelectorAll('.product').forEach(p=>p.style.display=f==='All'||p.dataset.category===f?'':'none')}));
