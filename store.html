@@ -26,7 +26,15 @@ footer{background:#12291f;color:#dce7dc;padding:48px 0 25px}.footergrid{display:
 (async()=>{
  const U="https://bjnpqatguryhgpeizmsr.supabase.co",K="sb_publishable_4_OinnziMLA4Orl3_cn9rQ_9HhMyLvP";
  const load=()=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
- try{await load();window.creatorStoreAuth=window.supabase.createClient(U,K);const {data}=await window.creatorStoreAuth.auth.getSession();window.creatorStoreSession=data.session;if(!data.session){location.replace('index.html');return}updateAuthUI();window.creatorStoreAuth.auth.onAuthStateChange((_event,session)=>{window.creatorStoreSession=session;if(!session){location.replace('index.html');return}updateAuthUI()});}catch(e){console.error('Auth unavailable',e)}
+ try{
+  await load();window.creatorStoreAuth=window.supabase.createClient(U,K);
+  const {data,error}=await window.creatorStoreAuth.auth.getSession();
+  if(error) throw error;
+  window.creatorStoreSession=data.session;
+  if(!data.session){location.replace('index.html');return}
+  document.getElementById('logout').addEventListener('click',async()=>{const btn=document.getElementById('logout');btn.disabled=true;btn.textContent='LOGGING OUT…';const {error}=await window.creatorStoreAuth.auth.signOut();if(error){btn.disabled=false;btn.textContent='LOG OUT';alert(error.message);return}location.replace('index.html')});
+  window.creatorStoreAuth.auth.onAuthStateChange((_event,session)=>{window.creatorStoreSession=session;if(!session)location.replace('index.html')});
+ }catch(e){console.error('Auth unavailable',e);alert('Store login could not be verified. Please refresh and try again.')}
 })();
 </script>
 </head>
@@ -71,7 +79,7 @@ footer{background:#12291f;color:#dce7dc;padding:48px 0 25px}.footergrid{display:
 </style>
 <script>
 let count=0;const toast=document.getElementById('toast');function note(){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
-document.querySelectorAll('.add,.heart,#bag').forEach(el=>el.addEventListener('click',()=>{if(el.classList.contains('add'))note();else if(el.classList.contains('heart')){el.textContent=el.textContent==='♡'?'♥':'♡'}else note()}));
+document.querySelectorAll('.add').forEach(el=>el.addEventListener('click',()=>{const name=el.closest('.product')?.querySelector('h3')?.textContent||'creator gear';window.open('https://www.google.com/search?tbm=shop&q='+encodeURIComponent(name),'_blank','noopener')}));document.querySelectorAll('.heart').forEach(el=>el.addEventListener('click',()=>{el.textContent=el.textContent==='♡'?'♥':'♡';note()}));document.getElementById('bag').addEventListener('click',note);
 document.querySelectorAll('.filters .filter,.cat[data-filter]').forEach(el=>el.addEventListener('click',()=>{const f=el.dataset.filter;document.querySelectorAll('.filters .filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));document.querySelectorAll('.product').forEach(p=>p.style.display=f==='All'||p.dataset.category===f?'':'none')}));
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.product').forEach(p=>p.style.display=p.dataset.name.includes(q)?'':'none')});
 </script>
